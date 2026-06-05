@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loneliness - 社区老年人调研</title>
+    <!-- 字节跳动国内字体镜像（解决Google Fonts无法访问） -->
+    <link rel="preconnect" href="https://lf3-cdn-tos.bytecdntp.com">
+    <link rel="preconnect" href="https://lf6-cdn-tos.bytecdntp.com" crossorigin>
+    <link href="https://lf3-cdn-tos.bytecdntp.com/cdn/expire-1-M/noto-sans-sc/2.001/css/noto-sans-sc.css" rel="stylesheet">
+    <link href="https://lf6-cdn-tos.bytecdntp.com/cdn/expire-1-M/poppins/4.0.0/css/poppins.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Noto Sans SC', 'Poppins', sans-serif;
+            background: #f9fafb;
+            color: #111827;
+            line-height: 1.6;
+        }
+        header {
+            background: white;
+            padding: 16px 40px;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .logo {
+            font-size: 23px;
+            font-weight: 700;
+            color: #111827;
+        }
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+        .nav-links a {
+            color: #374151;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover {
+            color: #111;
+        }
+        .hero {
+            padding: 130px 20px;
+            text-align: center;
+            background: white;
+        }
+        .hero h1 {
+            font-size: 54px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #111;
+        }
+        .hero p {
+            font-size: 18px;
+            color: #6b7280;
+        }
+        .section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            width: 320px;
+            padding: 40px;
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #f3f4f6;
+            text-align: left;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+        }
+        .card h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .card p {
+            color: #6b7280;
+            margin-bottom: 28px;
+            flex: 1;
+        }
+        .btn {
+            padding: 11px 20px;
+            background: #111;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+            align-self: flex-start;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        .btn:hover {
+            background: #222;
+        }
+        .feature-box {
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid #f3f4f6;
+            background: white;
+            min-height: 100px;
+        }
+        .output-card {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        .gallery-controls {
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .folder-btn {
+            padding: 9px 18px;
+            border: 1px solid #e5e7eb;
+            background: #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        .folder-btn.active {
+            background: #111;
+            color: #fff;
+            border-color: #111;
+        }
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .gallery img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            background: #f3f4f6;
+        }
+        .gallery img:hover {
+            transform: scale(1.05);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal img {
+            max-width: 92%;
+            max-height: 90vh;
+            border-radius: 12px;
+        }
+        .close {
+            position: absolute;
+            top: 30px; right: 40px;
+            color: white;
+            font-size: 42px;
+            cursor: pointer;
+        }
+        .empty-tip {
+            color: #9ca3af;
+            margin-top: 40px;
+            text-align: center;
+            font-size: 18px;
+        }
+        /* 问卷星容器样式 */
+        .survey-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+            text-align: left;
+        }
+        .survey-title {
+            font-size: 26px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #111;
+        }
+        .survey-desc {
+            font-size: 16px;
+            color: #6b7280;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="navbar">
+        <div class="logo">Loneliness</div>
+        <div class="nav-links">
+            <a href="#home">首页</a>
+            <a href="#model">模型</a>
+            <a href="#survey">问卷</a>
+            <a href="#gallery">相册</a>
+        </div>
+    </div>
+</header>
+
+<section id="home" class="hero">
+    <h1>孤独感</h1>
+    <p>与单一场景的关系</p>
+</section>
+
+<section class="section">
+    <div style="display:flex; gap:40px; justify-content:center; flex-wrap:wrap; align-items: stretch;">
+        <div id="model" class="card">
+            <div>
+                <h2>数据分析模型</h2>
+                <p>运行分析，获取结果</p>
+            </div>
+            <button class="btn">开始运行</button>
+        </div>
+        <div class="card">
+            <div>
+                <h2>调研问卷</h2>
+                <p>收集有效调研数据</p>
+            </div>
+            <button id="startSurvey" class="btn">填写问卷</button>
+        </div>
+        <div class="card">
+            <div>
+                <h2>实地相册</h2>
+                <p>按地点浏览调研实拍</p>
+            </div>
+            <button id="viewGallery" class="btn">查看相册</button>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div style="max-width:700px; margin:auto;">
+        <h2 style="margin-bottom:20px;">数据输出</h2>
+        <div class="feature-box">
+            <p style="color:#9ca3af;">暂无数据</p>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="text-align:center;">
+    <h2>模型结果</h2>
+    <div class="output-card">
+        <p>暂无分析结果</p>
+    </div>
+</section>
+
+<section id="gallery" class="section" style="background:white; text-align:center;">
+    <h2>实地调研相册</h2>
+    <p style="margin-bottom:20px; color:#6b7280;">点击切换地点，查看实拍照片</p>
+    <div class="gallery-controls" id="folderControls"></div>
+    <div class="gallery" id="imageGallery"></div>
+</section>
+
+<!-- 问卷星嵌入模块 -->
+<section id="survey" class="section" style="background:white;">
+    <h2 style="text-align:center; margin-bottom:30px;">问卷调研</h2>
+    <div class="survey-wrapper">
+        <div class="survey-title">社区老年人生活状态与场景感知调研问卷</div>
+        <div class="survey-desc">
+            您好！我们是天津大学的学生团队。为了更好地了解社区长者的生活状态，优化社区环境，提升大家的生活水平，我们正在进行这项调研。您的回答对我们非常重要，且所有信息仅供学术研究使用，我们将严格保密。感谢您的支持与配合！
+        </div>
+        <!-- 问卷嵌入 -->
+        <script type='text/javascript' src='https://v.wjx.cn/handler/jqemed.ashx?activity=PDYqkYr&width=750&source=iframe'></script>
+    </div>
+</section>
+
+<div class="modal" id="modal">
+    <span class="close">&times;</span>
+    <img id="modalImg">
+</div>
+
+<script>
+    // 平滑滚动功能
+    document.getElementById('startSurvey').onclick = () => {
+        document.getElementById('survey').scrollIntoView({ behavior: 'smooth' });
+    };
+    document.getElementById('viewGallery').onclick = () => {
+        document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    // 实地相册数据
+    const photoFolders = [
+        {name:"世升花园小区",path:"/调研照片/世升花园小区/",images:["18b1f2de7dae6b523482361bbbcfc938.jpg","4de4a3de5b697e9eb80afbac470ab36e.jpg","e633f667e0731f05e09bc2f87e5cc915.jpg"]},
+        {name:"五大道公馆",path:"/调研照片/五大道公馆/",images:["106cb175066853387a3f4a75b343165d.jpg","6f645108c81d969572bea37ce6671d8e.jpg"]},
+        {name:"凯莉花园",path:"/调研照片/凯莉花园/",images:["1c5a74728ae102626d96cfd95aa0bd84.jpg","2a326d72d783c28590fec63e9a5de2ed.jpg","5bd31ee13d65faf5ba6319af17b016f.jpg","62bf1afcac2808d1ffc4dadc21c57673.jpg","cd17bd933bb638d01e817f99dc12369b.jpg","fb5f7c8a11d2143d25d076c43d36c410.jpg"]},
+        {name:"和平健康主题公园",path:"/调研照片/和平健康主题公园/",images:["259eba67a7e979c0b3917c98b6c6387a.jpg","2f39d3f7d246b9a13c0e8058095a93a6.jpg","44481ac2fc47a3778e1bdec6bedb6bfc.jpg","58ccfb8f6b7eb7e965b876cbc9397e91.jpg","598cda7b7e7719358ffeea071a165de3.jpg","6fa26843404257c689a297f334fd3441.jpg","725649fbfff7d132ef0fe8a1a51285ea.jpg","8b031fd2b4f4d5f791c7a19713cda3a2.jpg","9359ef22b9f9de4d92617c5cf58e3997.jpg","aa23e4c0b688af7236887e75602dadb2.jpg","df2c410d310b330870c364ab2248e9c5.jpg","f32fe2226841d593060301edc52f5f59.jpg"]},
+        {name:"天大六村",path:"/调研照片/天大六村/",images:["08ff083d449af0d33cae4aceb5337142.jpg","43a6d5db8a12e707f38ef21ea49dd70a.jpg","506ba0793053c6273420ee425193817c.jpg","7375623dc8ebdb036f61e792b956e06a.jpg","abd8a188d4659ff36c6a9b8b19ce8441.jpg","c63e28fe068578b8882d1857e8e546ca.jpg"]},
+        {name:"云峰里",path:"/调研照片/云峰里/",images:["be62443506dec4773fa2b31a93f9029c.jpg","cf32a35748d08d52a9813d757aa84e95.jpg"]},
+        {name:"光湖里",path:"/调研照片/光湖里/",images:["d95a1635fc3a07ec39c42c22c2194f79.jpg","dab7baee31943d5e971a7ce176176ae1.jpg","f8bc0248c719553f418e1ccca5d064fd.jpg"]},
+        {name:"同安里",path:"/调研照片/同安里/",images:["3848db14198b39a586240dde6a72dbc1.jpg","61692ecf6978a94e2777309144b006a5.jpg","f50d9d36b47e9bd573e57a8e4c3f64b0.jpg","fdfb5d07abc2ff5ff1daac82114f0005.jpg"]},
+        {name:"四季村",path:"/调研照片/四季村/",images:["2c0dc6d532ba9e9f66aa0bcb39dfe408.jpg","64c6a9a1948b74271508e25039ba048a.jpg","709a8911591a7d8c068304dc0f694bc2.jpg","8127f0e759c2d3ef5de5a4c03f5d037a.jpg","8bb070f3398193735cfede48c45d1108.jpg","9efb51bced354857d17f2d9531130e74.jpg","afaa39921cb59be0b8080f3126d351e5.jpg","b486b0a24b7e23207dd5cc733c6d28b8.jpg","e034254dcc71f30c425af24146c59355.jpg","f9159957de4f09780fe40c9eae560e45.jpg"]},
+        {name:"龙德里",path:"/调研照片/龙德里/",images:["3528c464e8783faafb929044c2bcb3ff.jpg","5390ba0f9fd1b462d997df39ff6cf4b6.jpg","5722ce85dad889f8aa8f88c9272687b5.jpg","7ef05f08d7e57b05a1beec58a91eddc3.jpg","b4f3d7b78de724d40a3ab5f2736e0779.jpg"]}
+    ];
+
+    let currentFolder = 0;
+    const controls = document.getElementById('folderControls');
+    const gallery = document.getElementById('imageGallery');
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modalImg');
+
+    // 相册功能
+    function renderFolderBtns() {
+        controls.innerHTML = '';
+        photoFolders.forEach((folder, index) => {
+            const btn = document.createElement('button');
+            btn.className = `folder-btn ${index === currentFolder ? 'active' : ''}`;
+            btn.innerText = folder.name;
+            btn.onclick = () => { currentFolder = index; renderFolderBtns(); loadImages(); };
+            controls.appendChild(btn);
+        });
+    }
+
+    function loadImages() {
+        gallery.innerHTML = '';
+        const folder = photoFolders[currentFolder];
+        folder.images.forEach(imgName => {
+            const img = document.createElement('img');
+            img.loading = "lazy";
+            img.src = folder.path + imgName;
+            img.onerror = () => img.remove();
+            img.onclick = () => { modal.style.display = "flex"; modalImg.src = img.src; };
+            gallery.appendChild(img);
+        });
+    }
+
+    document.querySelector('.close').onclick = () => modal.style.display = "none";
+    modal.onclick = (e) => e.target === modal && (modal.style.display = "none");
+
+    // 初始化所有功能
+    renderFolderBtns();
+    loadImages();
+</script>
+</body>
+</html>
