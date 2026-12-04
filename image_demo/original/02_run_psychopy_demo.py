@@ -291,7 +291,10 @@ def pil_text_stim(text, pos, height=24, color="white", wrap=1000):
         align="center",
     )
 
-    arr = np.asarray(canvas, dtype=np.uint8)
+    # 数组路径：垂直翻转（Pillow 顶部 -> OpenGL 底部），并归一化到 0~1，
+    # 否则 uint8 0~255 会被当成 -1~1 纹理导致亮部全白。
+    arr = np.asarray(canvas, dtype=np.float32) / 255.0
+    arr = arr[::-1, :, :]
     stim = visual.ImageStim(
         win,
         image=arr,
@@ -299,6 +302,7 @@ def pil_text_stim(text, pos, height=24, color="white", wrap=1000):
         size=(img_w, img_h),
         units="pix",
         interpolate=True,
+        flipVert=False,
     )
     return stim
 
@@ -377,8 +381,8 @@ def get_image_stim(image_id, pos, max_w=410, max_h=300):
     with Image.open(path) as im:
         im = im.convert("RGB")
         im.thumbnail((max_w * 2, max_h * 2), Image.Resampling.LANCZOS)
-        arr = np.asarray(im, dtype=np.uint8)
         w, h = im.size
+        pil_im = im.copy()  # with 退出后 im 会被关闭，复制一份再交给 PsychoPy
 
     # 实际显示尺寸限制在max_w/max_h范围内
     scale = min(max_w / w, max_h / h, 1.0)
@@ -386,7 +390,7 @@ def get_image_stim(image_id, pos, max_w=410, max_h=300):
 
     return visual.ImageStim(
         win,
-        image=arr,
+        image=pil_im,
         pos=pos,
         size=display_size,
         units="pix",
