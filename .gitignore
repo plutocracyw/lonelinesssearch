@@ -16,3 +16,10 @@ __pycache__/
 调研照片/调研照片/
 paring images/
 Models/
+
+# ---- Python 虚拟环境 ----
+**/.venv/
+
+# ---- 语义分割：输入数据与输出产物（只提交 Codes 源码）----
+语义分割/Data/
+语义分割/Outputs/

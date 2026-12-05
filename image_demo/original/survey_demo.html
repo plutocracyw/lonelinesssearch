@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社区场景孤独感知图片评价 Demo</title>
+<style>
+  :root{
+    --bg:#f3f4f6; --card:#ffffff; --ink:#111827; --sub:#6b7280;
+    --line:#e5e7eb; --primary:#111827; --accent:#2563eb; --warn:#b45309;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei","Noto Sans SC",sans-serif;}
+  body{background:var(--bg);color:var(--ink);min-height:100vh;}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px;}
+  h1{font-size:26px;font-weight:700;margin-bottom:8px;}
+  .sub{color:var(--sub);font-size:15px;margin-bottom:24px;line-height:1.7;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:32px;box-shadow:0 4px 18px rgba(0,0,0,.05);}
+  .step{font-size:14px;color:var(--sub);margin-bottom:18px;}
+  /* 表单 */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:18px 0;}
+  .field{display:flex;flex-direction:column;gap:8px;}
+  .field label{font-size:15px;font-weight:600;}
+  .field input,.field select{padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;}
+  .btn{display:inline-block;padding:13px 30px;border:none;border-radius:12px;background:var(--primary);color:#fff;font-size:16px;cursor:pointer;transition:.15s;}
+  .btn:hover{opacity:.88;}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);}
+  .btn-row{display:flex;gap:14px;justify-content:center;margin-top:28px;flex-wrap:wrap;}
+  /* 图片比较 */
+  .pair{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;margin:18px 0;}
+  .shot{width:320px;text-align:center;}
+  .shot img{width:100%;height:230px;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:#eee;}
+  .shot .tag{margin-top:10px;font-size:16px;font-weight:600;}
+  .question{text-align:center;font-size:20px;font-weight:600;margin:10px 0 6px;}
+  .hint{text-align:center;color:var(--sub);font-size:14px;margin-bottom:10px;}
+  .choice-row{display:flex;gap:20px;justify-content:center;margin-top:24px;flex-wrap:wrap;}
+  .choice{padding:16px 34px;border:1px solid var(--line);border-radius:14px;background:#f9fafb;font-size:17px;cursor:pointer;}
+  .choice:hover{border-color:var(--primary);background:#f3f4f6;}
+  /* 评分 */
+  .rate-shot{display:flex;justify-content:center;margin:10px 0;}
+  .rate-shot img{max-width:420px;max-height:250px;border-radius:14px;border:1px solid var(--line);}
+  .dim-title{text-align:center;font-size:18px;font-weight:600;margin:14px 0;}
+  .scale{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
+  .scale button{width:170px;padding:14px 10px;border:1px solid var(--line);border-radius:12px;background:#f9fafb;cursor:pointer;font-size:14px;line-height:1.5;}
+  .scale button:hover{border-color:var(--accent);background:#eff4ff;}
+  .scale .num{display:block;font-weight:700;font-size:15px;margin-bottom:4px;}
+  .progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 22px;}
+  .progress i{display:block;height:100%;background:var(--primary);border-radius:99px;}
+  .center{text-align:center;}
+  .note{background:#f9fafb;border-left:4px solid var(--warn);padding:16px 18px;border-radius:10px;color:#374151;font-size:14px;line-height:1.8;margin:16px 0;}
+  .hidden{display:none;}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:16px;}
+  th,td{border:1px solid var(--line);padding:8px 10px;}
+  th{background:#f9fafb;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>社区场景孤独感知图片评价实验（Demo）</h1>
+  <p class="sub">本页面为流程演示，图片与结果均为本地测试数据，不纳入正式研究。</p>
+  <div class="card" id="app"></div>
+</div>
+
+<script>
+/* ============ 配置：正式版只需要替换这里的图片与配对表 ============ */
+const TOTAL_TRIALS = 15;          // 每位受试者组数
+const REST_EVERY = 5;             // 每 5 组休息一次
+const DIMENSIONS = [
+  { key:"vitality_coldness",   title:"活力感—冷清感",
+    labels:["非常有活力","比较有活力","一般","比较冷清","非常冷清"] },
+  { key:"social_friendliness", title:"社交友好性—社交不友好性",
+    labels:["非常友好","比较友好","一般","不太友好","非常不友好"] },
+  { key:"atmosphere_warmth",   title:"氛围友善感—冷漠感",
+    labels:["非常友善","比较友善","一般","比较冷漠","非常冷漠"] },
+];
+
+/* 由 pair_schedule.csv 生成：trial, image_A, image_B, file_A, file_B */
+const TRIALS = [
+  {trial:1,  A:"IMG013", B:"IMG019", fA:"IMG013.png", fB:"IMG019.png"},
+  {trial:2,  A:"IMG008", B:"IMG009", fA:"IMG008.png", fB:"IMG009.png"},
+  {trial:3,  A:"IMG014", B:"IMG005", fA:"IMG014.png", fB:"IMG005.png"},
+  {trial:4,  A:"IMG029", B:"IMG023", fA:"IMG029.png", fB:"IMG023.png"},
+  {trial:5,  A:"IMG020", B:"IMG026", fA:"IMG020.png", fB:"IMG026.png"},
+  {trial:6,  A:"IMG010", B:"IMG015", fA:"IMG010.png", fB:"IMG015.png"},
+  {trial:7,  A:"IMG002", B:"IMG022", fA:"IMG002.png", fB:"IMG022.png"},
+  {trial:8,  A:"IMG021", B:"IMG028", fA:"IMG021.png", fB:"IMG028.png"},
+  {trial:9,  A:"IMG011", B:"IMG030", fA:"IMG011.png", fB:"IMG030.png"},
+  {trial:10, A:"IMG025", B:"IMG027", fA:"IMG025.png", fB:"IMG027.png"},
+  {trial:11, A:"IMG018", B:"IMG017", fA:"IMG018.png", fB:"IMG017.png"},
+  {trial:12, A:"IMG006", B:"IMG004", fA:"IMG006.png", fB:"IMG004.png"},
+  {trial:13, A:"IMG007", B:"IMG003", fA:"IMG007.png", fB:"IMG003.jpg"},
+  {trial:14, A:"IMG012", B:"IMG001", fA:"IMG012.png", fB:"IMG001.png"},
+  {trial:15, A:"IMG024", B:"IMG016", fA:"IMG024.png", fB:"IMG016.png"},
+];
+const IMG_DIR = "images/";
+
+/* ============ 状态 ============ */
+const state = {
+  info: {},
+  trialIdx: 0,
+  // 当前组累计作答
+  cur: {},
+  rows: [],   // 已完成组的记录
+};
+
+const app = document.getElementById("app");
+
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* ---------- 页面 1：基本信息 ---------- */
+function renderInfo(){
+  app.innerHTML = `
+    <div class="step">第 1 步 / 共 3 步：基本信息</div>
+    <p class="sub">仅用于解释评价差异，信息严格保密。</p>
+    <div class="form-grid">
+      <div class="field"><label>受访者编号</label><input id="f_id" placeholder="例如 DEMO001"></div>
+      <div class="field"><label>年龄（周岁）</label><input id="f_age" type="number" min="1" max="120"></div>
+      <div class="field"><label>性别</label><select id="f_gender"><option value="">请选择</option><option>男</option><option>女</option></select></div>
+      <div class="field"><label>是否独自居住</label><select id="f_alone"><option value="">请选择</option><option>是</option><option>否</option></select></div>
+      <div class="field"><label>日常外出、在社区内活动是否方便</label>
+        <select id="f_conv"><option value="">请选择</option><option>方便</option><option>一般</option><option>不太方便</option></select></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="submitInfo()">下一步：阅读说明</button>
+    </div>`;
+}
+
+function submitInfo(){
+  const id = document.getElementById("f_id").value.trim();
+  const age = document.getElementById("f_age").value.trim();
+  const gender = document.getElementById("f_gender").value;
+  const alone = document.getElementById("f_alone").value;
+  const conv = document.getElementById("f_conv").value;
+  if(!id) return alert("请填写受访者编号");
+  if(!age || !(+age>=1 && +age<=120)) return alert("请填写正确的年龄（1–120 的整数）");
+  if(!gender||!alone||!conv) return alert("请把下拉选项补全");
+  state.info = { participant_id:id, age:+age, gender, living_alone:alone, convenience:conv };
+  renderIntro();
+}
+
+/* ---------- 页面 2：指导语 + 练习 ---------- */
+function renderIntro(){
+  app.innerHTML = `
+    <div class="step">第 2 步 / 共 3 步：实验说明</div>
+    <div class="note">
+      请您想象自己正在照片所呈现的社区环境中散步、休息或停留。每次会同时看到两张照片，
+      请根据第一感觉判断：<b>哪一个环境更容易让您产生孤独感</b>。
+      这里评价的是场景带给您的感受，<b>而不是判断照片中的人物是否孤独</b>。<br><br>
+      选完后，会分别对两张照片从三个方面打分：1 分代表左侧积极描述，5 分代表右侧消极描述，
+      分数越高代表该项环境感知越消极。没有标准答案，请按真实感受选择；不方便操作时，调查员可协助点击，但不替您作答。
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="startDemo()">开始正式评价</button>
+    </div>`;
+}
+
+/* ---------- 进度 ---------- */
+function progressHtml(){
+  const pct = Math.round(state.trialIdx / TOTAL_TRIALS * 100);
+  return `<div class="progress"><i style="width:${pct}%"></i></div>
+    <div class="step">第 ${state.trialIdx} / ${TOTAL_TRIALS} 组</div>`;
+}
+
+/* ---------- 页面 3a：A/B 成对比较 ---------- */
+function renderPair(){
+  const t = TRIALS[state.trialIdx];
+  state.cur = { trial:t.trial, image_A:t.A, image_B:t.B, choice:"", A:{}, B:{} };
+  app.innerHTML = `
+    ${progressHtml()}
+    <div class="pair">
+      <div class="shot"><img src="${IMG_DIR}${esc(t.fA)}" alt="A"><div class="tag">照片 A</div></div>
+      <div class="shot"><img src="${IMG_DIR}${esc(t.fB)}" alt="B"><div class="tag">照片 B</div></div>
+    </div>
+    <div class="question">如果您身处这两个社区环境中，哪一个环境更容易让您感到孤独？</div>
+    <div class="hint">仅二选一；若实在无法判断可跳过（记为缺失）。</div>
+    <div class="choice-row">
+      <button class="choice" onclick="choosePair('A')">选择照片 A</button>
+      <button class="choice" onclick="choosePair('B')">选择照片 B</button>
+      <button class="choice ghost" onclick="choosePair('skip')">跳过本组</button>
+    </div>`;
+}
+
+function choosePair(choice){
+  state.cur.choice = choice;   // A / B / skip
+  renderRate("A");
+}
+
+/* ---------- 页面 3b：单张图三维度评分 ---------- */
+function renderRate(side, dimIdx=0){
+  const t = TRIALS[state.trialIdx];
+  const imgId = side==="A" ? t.A : t.B;
+  const imgFile = side==="A" ? t.fA : t.fB;
+  const dim = DIMENSIONS[dimIdx];
+  app.innerHTML = `
+    ${progressHtml()}
+    <div class="rate-shot"><img src="${IMG_DIR}${esc(imgFile)}" alt="${side}"></div>
+    <div class="dim-title">现在评价照片 ${side}：${esc(dim.title)}</div>
+    <div class="hint">1 分为左侧描述，5 分为右侧描述（第 ${dimIdx+1} / 3 项）</div>
+    <div class="scale">
+      ${dim.labels.map((lab,i)=>`
+        <button onclick="rate(${side},${dimIdx},${i+1})">
+          <span class="num">${i+1} 分</span>${esc(lab)}
+        </button>`).join("")}
+    </div>`;
+}
+
+function rate(side, dimIdx, score){
+  state.cur[side.toLowerCase()][DIMENSIONS[dimIdx].key] = score;
+  if(dimIdx < DIMENSIONS.length-1){ renderRate(side, dimIdx+1); return; }
+  if(side==="A"){ renderRate("B"); } else { finishTrial(); }
+}
+
+/* ---------- 组完成：落表 + 休息 / 下一组 ---------- */
+function finishTrial(){
+  const c = state.cur;
+  state.rows.push({
+    participant_id: state.info.participant_id,
+    age: state.info.age,
+    gender: state.info.gender,
+    living_alone: state.info.living_alone,
+    convenience: state.info.convenience,
+    trial: c.trial,
+    image_A: c.image_A, image_B: c.image_B,
+    choice_more_lonely: c.choice,
+    A_vitality_coldness: c.A.vitality_coldness ?? "",
+    A_social_friendliness: c.A.social_friendliness ?? "",
+    A_atmosphere_warmth: c.A.atmosphere_warmth ?? "",
+    B_vitality_coldness: c.B.vitality_coldness ?? "",
+    B_social_friendliness: c.B.social_friendliness ?? "",
+    B_atmosphere_warmth: c.B.atmosphere_warmth ?? "",
+    timestamp: new Date().toISOString().slice(0,19),
+  });
+  state.trialIdx += 1;
+
+  if(state.trialIdx % REST_EVERY === 0 && state.trialIdx < TOTAL_TRIALS){
+    app.innerHTML = `
+      ${progressHtml()}
+      <div class="center" style="margin-top:30px;">
+        <p style="font-size:20px;font-weight:600;">您已经完成 ${state.trialIdx} 组。</p>
+        <p class="sub" style="margin-top:10px;">可以稍作休息，准备好后点击继续。</p>
+        <div class="btn-row"><button class="btn" onclick="renderPair()">继续</button></div>
+      </div>`;
+  } else if(state.trialIdx < TOTAL_TRIALS){
+    renderPair();
+  } else {
+    renderEnd();
+  }
+}
+
+/* ---------- 结束页：预览 + 导出 CSV ---------- */
+function renderEnd(){
+  app.innerHTML = `
+    <div class="step">实验结束</div>
+    <div class="center">
+      <p style="font-size:20px;font-weight:600;">感谢您的参与！</p>
+      <p class="sub" style="margin-top:10px;">本次评价已完成，数据可导出为 CSV 保存。</p>
+    </div>
+    <div style="overflow:auto;max-height:320px;margin-top:18px;">
+      <table id="preview"></table>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="exportCSV()">导出结果 CSV</button>
+      <button class="btn ghost" onclick="location.reload()">重新填写一份</button>
+    </div>`;
+  // 预览表
+  const cols = Object.keys(state.rows[0]);
+  document.getElementById("preview").innerHTML =
+    "<tr>"+cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>" +
+    state.rows.map(r=>"<tr>"+cols.map(c=>`<td>${esc(r[c])}</td>`).join("")+"</tr>").join("");
+}
+
+function exportCSV(){
+  const cols = Object.keys(state.rows[0]);
+  const csv = [cols.join(",")].concat(
+    state.rows.map(r=>cols.map(c=>`"${String(r[c]??"").replace(/"/g,'""')}"`).join(","))
+  ).join("\r\n");
+  const blob = new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8;"});
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${state.info.participant_id}_${stamp}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+renderInfo();
+</script>
+</body>
+</html>
