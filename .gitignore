@@ -1,5 +1,5 @@
 # ---- 运行产物 ----
-image_demo/original/results/
+**/results/
 __pycache__/
 *.pyc
 
@@ -14,4 +14,5 @@ __pycache__/
 
 # ---- 调研原图目录（体积大，按需单独管理）----
 调研照片/调研照片/
+paring images/
 Models/
