@@ -412,7 +412,10 @@
             <div class="survey-desc">
                 您好！我们是天津大学的学生团队。为了更好地了解社区长者的生活状态，优化社区环境，提升大家的生活水平，我们正在进行这项调研。您的回答对我们非常重要，且所有信息仅供学术研究使用，我们将严格保密。感谢您的支持与配合！
             </div>
-            <!-- 问卷嵌入 -->
+            <p style="margin:18px 0;">
+                <a href="web_survey/index.html" class="btn" style="text-decoration:none;display:inline-block;">进入图片成对比较问卷（网页版）</a>
+            </p>
+            <!-- 问卷嵌入（旧问卷星入口，保留备用） -->
             <script type='text/javascript'
                 src='https://v.wjx.cn/handler/jqemed.ashx?activity=PDYqkYr&width=750&source=iframe'></script>
         </div>
@@ -436,7 +439,7 @@
     <script>
         // 平滑滚动功能
         document.getElementById('startSurvey').onclick = () => {
-            document.getElementById('survey').scrollIntoView({ behavior: 'smooth' });
+            window.location.href = "web_survey/index.html";
         };
         document.getElementById('viewGallery').onclick = () => {
             document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
