@@ -67,8 +67,8 @@ const TOTAL_TRIALS = 15;     // 每位受试者组数
 const REST_EVERY = 5;        // 每 5 组休息一次
 const IMG_DIR = "../150-photos/";
 /* 在线收集：飞书多维表格自动化 webhook 地址。留空则不自动提交，仅导出 CSV。 */
-const WEBHOOK_URL = "https://bytedance.larkoffice.com/base/workflow/webhook/event/IN85a7qXGwvoVUhryR6cqOYonMe";
-// 注意：no-cors 模式无法携带 Authorization 自定义头，飞书自动化流程请保持不开启 Bearer 凭证校验。
+// 在线收集未启用（飞书自动化需付费）；留空时结束页走离线导出 CSV。
+const WEBHOOK_URL = "";
 const WEBHOOK_TOKEN = "";
 
 /* 7 个评价维度：孤独感 + 6 个积极维度。positive=true 表示只问正向词。 */
