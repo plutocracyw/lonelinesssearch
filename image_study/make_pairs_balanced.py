@@ -8,7 +8,7 @@
 规则：
 - 每个维度单独建配对池；贪心选取当前曝光次数最少的两张图配对，避免同一无序对重复；
 - 左右 A/B 位置随机；固定种子可复现；
-- 全部组按每 15 组一位受访者切分，写出 participant 与 trial 字段。
+- 全部组按每 40 组一位受访者切分，写出 participant 与 trial 字段。
 
 用法：
     python make_pairs_balanced.py                     # 每张每维度 27 次曝光
@@ -39,7 +39,7 @@ DIMENSIONS = [
     ("sociability", "感知社交友好性"),
 ]
 
-TRIALS_PER_PERSON = 15
+TRIALS_PER_PERSON = 40
 
 
 def collect_images():
@@ -89,6 +89,32 @@ def build_dimension(photos, target, rng):
     return rows, count
 
 
+def pack_into_segments(rows, trials_per, rng):
+    """把配平好的组装入各受访者段：段内图片不重复，同维度尽量分散。"""
+    n = math.ceil(len(rows) / trials_per)
+    segs = [{"rows": [], "used": set(), "dims": Counter()} for _ in range(n)]
+    rng.shuffle(rows)
+    for r in rows:
+        a, b = r["image_A"], r["image_B"]
+        cand = [s for s in segs if len(s["rows"]) < trials_per
+                and a not in s["used"] and b not in s["used"]]
+        if not cand:  # 兜底：仅剩存在图片冲突的未满段
+            cand = [s for s in segs if len(s["rows"]) < trials_per]
+        cand.sort(key=lambda s: (s["dims"][r["dimension"]], len(s["used"])))
+        s = cand[0]
+        s["rows"].append(r)
+        s["used"].update((a, b))
+        s["dims"][r["dimension"]] += 1
+    out = []
+    for pi, s in enumerate(segs, 1):
+        rng.shuffle(s["rows"])
+        for ti, r in enumerate(s["rows"], 1):
+            r["participant"] = f"P{pi:03d}"
+            r["trial"] = ti
+            out.append(r)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", type=int, default=27,
@@ -117,21 +143,17 @@ def main():
             r["dimension_label"] = dim_label
             all_rows.append(r)
 
-    # 打乱维度顺序，避免同维度在单人问卷里扎堆
-    rng.shuffle(all_rows)
-    total = len(all_rows)
+    # 装箱到各受访者段：段内 80 张图互不重复，同维度在段内尽量分散
+    packed = pack_into_segments(all_rows, TRIALS_PER_PERSON, rng)
+    total = len(packed)
     people = math.ceil(total / TRIALS_PER_PERSON)
 
-    for idx, r in enumerate(all_rows):
-        r["participant"] = f"P{idx // TRIALS_PER_PERSON + 1:03d}"
-        r["trial"] = idx % TRIALS_PER_PERSON + 1
-
     fields = ["participant", "trial", "dimension", "dimension_label",
-              "image_A", "image_B", "file_A", "file_B"]
+              "image_A", "image_B"]
     with OUT.open("w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.DictWriter(f, fieldnames=fields)
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
-        writer.writerows(all_rows)
+        writer.writerows(packed)
 
     print(f"图片池：{len(photos)} 张；目标曝光/图/维度：{args.target}")
     for s in summary:

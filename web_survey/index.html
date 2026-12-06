@@ -63,8 +63,8 @@
 
 <script>
 /* ============ 配置 ============ */
-const TOTAL_TRIALS = 15;     // 每位受试者组数
-const REST_EVERY = 5;        // 每 5 组休息一次
+const TOTAL_TRIALS = 40;     // 每位受试者组数
+const REST_EVERY = 8;        // 每 8 组休息一次
 const IMG_DIR = "../150-photos/";
 /* 在线收集：飞书多维表格自动化 webhook 地址。留空则不自动提交，仅导出 CSV。 */
 // 在线收集未启用（飞书自动化需付费）；留空时结束页走离线导出 CSV。
@@ -119,8 +119,9 @@ const DIMENSIONS = {
 const POSITIVE_KEYS = ["safety", "friendliness", "richness", "vitality", "comfort", "sociability"];
 const ALL_KEYS = ["loneliness", ...POSITIVE_KEYS];
 
-/* 150 张图片池 */
-const ALL_IDS = Array.from({length:150}, (_, i) => "EXP" + String(i + 1).padStart(3, "0"));
+/* 配平排程表（离线生成：每图每维度曝光 25–30 次，单人段内照片不重复） */
+const SCHEDULE_URL = "schedule.csv";
+let SCHEDULE = null; // { "P001": [{dimension, A, B}, ...] }
 
 function shuffle(arr){
   const a = arr.slice();
@@ -131,58 +132,86 @@ function shuffle(arr){
   return a;
 }
 
-/* 每次打开问卷：随机抽 30 张（组内不重复），两两成对、左右随机，维度纯随机 */
-function buildTrials(){
-  const picked = shuffle(ALL_IDS).slice(0, TOTAL_TRIALS * 2);
-  const trials = [];
-  for(let k = 0; k < TOTAL_TRIALS; k++){
-    let A = picked[2 * k], B = picked[2 * k + 1];
-    if(Math.random() < 0.5) [A, B] = [B, A];
-    trials.push({
-      trial: k + 1, A, B,
-      dimension: ALL_KEYS[Math.floor(Math.random() * ALL_KEYS.length)]
+function parseSchedule(text){
+  const lines = text.trim().split(/\r?\n/);
+  const head = lines[0].split(",");
+  const idx = h => head.indexOf(h);
+  const groups = {};
+  for(let i = 1; i < lines.length; i++){
+    if(!lines[i].trim()) continue;
+    const c = lines[i].split(",");
+    const key = c[idx("participant")];
+    (groups[key] ??= []).push({
+      dimension: c[idx("dimension")],
+      A: c[idx("image_A")], B: c[idx("image_B")]
     });
   }
-  return trials;
+  return groups;
 }
-const TRIALS = buildTrials();
-window.TRIALS = TRIALS;
+
+/* 按卷号取一段：段内组序打乱、左右随机，重新编号 1..n */
+function loadSegment(no){
+  const key = "P" + String(no).padStart(3, "0");
+  const seg = (SCHEDULE[key] || []).slice();
+  shuffle(seg);
+  seg.forEach((r, i) => {
+    let A = r.A, B = r.B;
+    if(Math.random() < 0.5) [A, B] = [B, A];
+    r.trial = i + 1; r.A = A; r.B = B;
+  });
+  return seg;
+}
 
 /* ============ 状态 ============ */
-function makeId(){ return "P" + Date.now().toString().slice(-4) + Math.floor(Math.random() * 10); }
-const state = { info:{ participant_id: makeId() }, trialIdx:0, cur:{}, rows:[] };
+const state = { info:{ participant_id:"", schedule_no:null }, trials:[], trialIdx:0, cur:{}, rows:[] };
 const app = document.getElementById("app");
 
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
 function imgFile(id){return IMG_DIR + id + ".jpg";}
 
 /* ---------- 页面 1：基本信息 ---------- */
+function syncId(){
+  const no = document.getElementById("f_no").value.trim();
+  document.getElementById("f_id").value = no ? "P" + String(+no).padStart(3, "0") : "";
+}
+
 function renderInfo(){
+  const maxNo = SCHEDULE ? Object.keys(SCHEDULE).length : 0;
   app.innerHTML = `
     <div class="step">第 1 步 / 共 3 步：基本信息</div>
     <p class="sub">仅用于解释评价差异，信息严格保密。编号用于结果文件命名，不对外公开。</p>
     <div class="form-grid">
-      <div class="field"><label>受试者编号（系统自动生成）</label><input id="f_id" readonly></div>
+      <div class="field"><label>问卷卷号（调查员分配，1–${maxNo}）</label>
+        <input id="f_no" type="number" min="1" max="${maxNo}" placeholder="由调查员填写"></div>
+      <div class="field"><label>受试者编号（自动生成）</label><input id="f_id" readonly></div>
       <div class="field"><label>年龄（周岁）</label><input id="f_age" type="number" min="1" max="120"></div>
       <div class="field"><label>性别</label><select id="f_gender"><option value="">请选择</option><option>男</option><option>女</option></select></div>
       <div class="field"><label>是否独自居住</label><select id="f_alone"><option value="">请选择</option><option>是</option><option>否</option></select></div>
       <div class="field"><label>社区活动便利程度</label>
         <select id="f_conv"><option value="">请选择</option><option>方便</option><option>一般</option><option>不太方便</option></select></div>
     </div>
+    <div class="hint">${SCHEDULE ? "排程表已加载。" : "排程表加载中，请稍候…"}</div>
     <div class="btn-row">
       <button class="btn" onclick="submitInfo()">下一步：阅读说明</button>
     </div>`;
-  document.getElementById("f_id").value = state.info.participant_id;
+  document.getElementById("f_no").addEventListener("input", syncId);
 }
 
 function submitInfo(){
+  if(!SCHEDULE) return alert("排程表尚未加载完成，请刷新页面重试");
+  const maxNo = Object.keys(SCHEDULE).length;
+  const no = parseInt(document.getElementById("f_no").value.trim(), 10);
+  if(!no || no < 1 || no > maxNo) return alert(`请填写有效卷号（1–${maxNo}）`);
+  const key = "P" + String(no).padStart(3, "0");
+  if(!SCHEDULE[key]) return alert("该卷号不存在，请核对");
   const age = document.getElementById("f_age").value.trim();
   const gender = document.getElementById("f_gender").value;
   const alone = document.getElementById("f_alone").value;
   const conv = document.getElementById("f_conv").value;
   if(!age || !(+age>=1 && +age<=120)) return alert("请填写正确的年龄（1–120 的整数）");
   if(!gender||!alone||!conv) return alert("请把下拉选项补全");
-  state.info = { participant_id: state.info.participant_id, age:+age, gender, living_alone:alone, activity_convenience:conv };
+  state.trials = loadSegment(no);
+  state.info = { participant_id:key, schedule_no:no, age:+age, gender, living_alone:alone, activity_convenience:conv };
   renderIntro();
 }
 
@@ -204,15 +233,16 @@ function renderIntro(){
 
 /* ---------- 进度 ---------- */
 function progressHtml(current){
+  const total = state.trials.length || TOTAL_TRIALS;
   const cur = current ?? state.trialIdx + 1;
-  const pct = Math.round((cur - 1) / TOTAL_TRIALS * 100);
+  const pct = Math.round((cur - 1) / total * 100);
   return `<div class="progress"><i style="width:${pct}%"></i></div>
-    <div class="step">第 ${cur} / ${TOTAL_TRIALS} 组</div>`;
+    <div class="step">第 ${cur} / ${total} 组</div>`;
 }
 
 /* ---------- 页面 3：成对比较（单维度二选一） ---------- */
 function renderPair(){
-  const t = TRIALS[state.trialIdx];
+  const t = state.trials[state.trialIdx];
   const dim = DIMENSIONS[t.dimension];
   state.cur = { trial:t.trial, dimension:t.dimension, image_A:t.A, image_B:t.B, choice:"" };
   app.innerHTML = `
@@ -254,7 +284,8 @@ function finishTrial(){
   });
   state.trialIdx += 1;
 
-  if(state.trialIdx % REST_EVERY === 0 && state.trialIdx < TOTAL_TRIALS){
+  const total = state.trials.length;
+  if(state.trialIdx % REST_EVERY === 0 && state.trialIdx < total){
     app.innerHTML = `
       ${progressHtml(state.trialIdx)}
       <div class="center" style="margin-top:30px;">
@@ -262,7 +293,7 @@ function finishTrial(){
         <p class="sub" style="margin-top:10px;">可以稍作休息，准备好后点击继续。</p>
         <div class="btn-row"><button class="btn" onclick="renderPair()">继续</button></div>
       </div>`;
-  } else if(state.trialIdx < TOTAL_TRIALS){
+  } else if(state.trialIdx < total){
     renderPair();
   } else {
     renderEnd();
@@ -339,7 +370,15 @@ function exportCSV(){
   URL.revokeObjectURL(a.href);
 }
 
-renderInfo();
+async function init(){
+  renderInfo();
+  try{
+    const resp = await fetch(SCHEDULE_URL);
+    SCHEDULE = parseSchedule(await resp.text());
+  }catch(e){ SCHEDULE = null; }
+  renderInfo();
+}
+init();
 </script>
 </body>
 </html>
