@@ -67,8 +67,9 @@ const TOTAL_TRIALS = 15;     // 每位受试者组数
 const REST_EVERY = 5;        // 每 5 组休息一次
 const IMG_DIR = "../150-photos/";
 /* 在线收集：飞书多维表格自动化 webhook 地址。留空则不自动提交，仅导出 CSV。 */
-const WEBHOOK_URL = "";
-const WEBHOOK_TOKEN = ""; // 可选：自动化流程开启凭证校验后填写 Bearer token
+const WEBHOOK_URL = "https://bytedance.larkoffice.com/base/workflow/webhook/event/IN85a7qXGwvoVUhryR6cqOYonMe";
+// 注意：no-cors 模式无法携带 Authorization 自定义头，飞书自动化流程请保持不开启 Bearer 凭证校验。
+const WEBHOOK_TOKEN = "";
 
 /* 7 个评价维度：孤独感 + 6 个积极维度。positive=true 表示只问正向词。 */
 const DIMENSIONS = {
@@ -272,12 +273,17 @@ function finishTrial(){
 async function submitOnline(){
   if(!WEBHOOK_URL) return {skipped:true, fail:0};
   let fail = 0;
-  const headers = {"Content-Type":"application/json"};
-  if(WEBHOOK_TOKEN) headers["Authorization"] = "Bearer " + WEBHOOK_TOKEN;
   for(const row of state.rows){
     try{
-      const resp = await fetch(WEBHOOK_URL, {method:"POST", headers, body:JSON.stringify(row), keepalive:true});
-      if(!resp.ok) fail++;
+      // 飞书 webhook 未返回跨域放行头：用 no-cors 发出请求（响应不可读，但已送达），
+      // text/plain 作为简单请求跳过预检；只有网络层不可达才计入失败。
+      await fetch(WEBHOOK_URL, {
+        method:"POST",
+        mode:"no-cors",
+        headers:{"Content-Type":"text/plain;charset=UTF-8"},
+        body:JSON.stringify(row),
+        keepalive:true
+      });
     }catch(e){ fail++; }
   }
   return {skipped:false, fail};

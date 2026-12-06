@@ -79,10 +79,10 @@ py -3 make_pairs_balanced.py --target 27
 
 1. 新建多维表格，列名与下方输出字段一致（文本列即可）。
 2. 右上角"自动化"→ 触发条件选"接收到 webhook 时"；动作选"新增记录到本表"，把 webhook 收到的字段逐一映射到对应列。
-3. 复制 webhook 地址填入 `WEBHOOK_URL`；若开启了"凭证校验 Bearer token"，把 token 填入 `WEBHOOK_TOKEN`。
-4. 保存并启用该自动化流程。
+3. 复制 webhook 地址填入 `WEBHOOK_URL`，保存并启用该自动化流程。
 
-> 注意：webhook 地址等于收集入口，不要公开贴到可被爬取的地方；飞书侧可按需开 IP 白名单或 Bearer 校验。
+> 浏览器直连该 webhook 走 `no-cors`：请求能送达，但读不到响应，也**无法携带自定义 Authorization 头**。因此自动化流程请**保持不开启 Bearer 凭证校验**；如确需鉴权，只能另配后端转发。
+> webhook 地址等于收集入口，不要公开贴到可被爬取的地方。
 
 ### 模式 B：离线导出 CSV（默认，未配置 webhook 时）
 
