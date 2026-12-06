@@ -66,6 +66,9 @@
 const TOTAL_TRIALS = 15;     // 每位受试者组数
 const REST_EVERY = 5;        // 每 5 组休息一次
 const IMG_DIR = "../150-photos/";
+/* 在线收集：飞书多维表格自动化 webhook 地址。留空则不自动提交，仅导出 CSV。 */
+const WEBHOOK_URL = "";
+const WEBHOOK_TOKEN = ""; // 可选：自动化流程开启凭证校验后填写 Bearer token
 
 /* 7 个评价维度：孤独感 + 6 个积极维度。positive=true 表示只问正向词。 */
 const DIMENSIONS = {
@@ -265,25 +268,55 @@ function finishTrial(){
   }
 }
 
-/* ---------- 结束页：预览 + 导出 CSV ---------- */
+/* ---------- 在线提交（飞书多维表格 webhook）；失败回退导出 CSV ---------- */
+async function submitOnline(){
+  if(!WEBHOOK_URL) return {skipped:true, fail:0};
+  let fail = 0;
+  const headers = {"Content-Type":"application/json"};
+  if(WEBHOOK_TOKEN) headers["Authorization"] = "Bearer " + WEBHOOK_TOKEN;
+  for(const row of state.rows){
+    try{
+      const resp = await fetch(WEBHOOK_URL, {method:"POST", headers, body:JSON.stringify(row), keepalive:true});
+      if(!resp.ok) fail++;
+    }catch(e){ fail++; }
+  }
+  return {skipped:false, fail};
+}
+
+/* ---------- 结束页：预览 + 自动提交 / 导出 CSV ---------- */
 function renderEnd(){
   app.innerHTML = `
     <div class="step">实验结束</div>
     <div class="center">
       <p style="font-size:22px;font-weight:600;">感谢您的参与！</p>
-      <p class="sub" style="margin-top:10px;">本次评价已完成，请把导出的 CSV 文件交给调查员。</p>
+      <p id="submitStatus" class="sub" style="margin-top:10px;"></p>
     </div>
     <div style="overflow:auto;max-height:320px;margin-top:18px;">
       <table id="preview"></table>
     </div>
     <div class="btn-row">
-      <button class="btn" onclick="exportCSV()">导出结果 CSV</button>
+      <button class="btn" onclick="exportCSV()">导出结果 CSV（备用）</button>
       <button class="btn ghost" onclick="location.reload()">重新填写一份</button>
     </div>`;
   const cols = Object.keys(state.rows[0]);
   document.getElementById("preview").innerHTML =
     "<tr>"+cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>" +
     state.rows.map(r=>"<tr>"+cols.map(c=>`<td>${esc(r[c])}</td>`).join("")+"</tr>").join("");
+  if(WEBHOOK_URL) runSubmit();
+}
+
+async function runSubmit(){
+  const el = document.getElementById("submitStatus");
+  el.textContent = "正在提交结果…";
+  const res = await submitOnline();
+  if(res.skipped) return;
+  if(res.fail === 0){
+    el.textContent = "结果已自动提交，感谢您的参与！";
+    el.style.color = "#15803d";
+  }else{
+    el.textContent = `有 ${res.fail} 条未提交成功，请点“导出结果 CSV”交给调查员。`;
+    el.style.color = "#b45309";
+  }
 }
 
 function exportCSV(){
