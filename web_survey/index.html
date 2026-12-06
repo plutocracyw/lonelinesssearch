@@ -66,7 +66,6 @@
 const TOTAL_TRIALS = 15;     // 每位受试者组数
 const REST_EVERY = 5;        // 每 5 组休息一次
 const IMG_DIR = "../150-photos/";
-const SEED = 20261206;
 
 /* 7 个评价维度：孤独感 + 6 个积极维度。positive=true 表示只问正向词。 */
 const DIMENSIONS = {
@@ -116,39 +115,34 @@ const DIMENSIONS = {
 const POSITIVE_KEYS = ["safety", "friendliness", "richness", "vitality", "comfort", "sociability"];
 const ALL_KEYS = ["loneliness", ...POSITIVE_KEYS];
 
-/* 图片对（与 image_study/pair_schedule.csv 一致） */
-const IMAGE_PAIRS = [
-  {trial:1,  A:"EXP139", B:"EXP071"},
-  {trial:2,  A:"EXP041", B:"EXP024"},
-  {trial:3,  A:"EXP022", B:"EXP147"},
-  {trial:4,  A:"EXP023", B:"EXP127"},
-  {trial:5,  A:"EXP145", B:"EXP017"},
-  {trial:6,  A:"EXP110", B:"EXP126"},
-  {trial:7,  A:"EXP099", B:"EXP122"},
-  {trial:8,  A:"EXP108", B:"EXP120"},
-  {trial:9,  A:"EXP104", B:"EXP125"},
-  {trial:10, A:"EXP091", B:"EXP092"},
-  {trial:11, A:"EXP089", B:"EXP100"},
-  {trial:12, A:"EXP094", B:"EXP097"},
-  {trial:13, A:"EXP010", B:"EXP054"},
-  {trial:14, A:"EXP047", B:"EXP093"},
-  {trial:15, A:"EXP082", B:"EXP150"}
-];
+/* 150 张图片池 */
+const ALL_IDS = Array.from({length:150}, (_, i) => "EXP" + String(i + 1).padStart(3, "0"));
 
-/* 可复现伪随机：第 1 组固定孤独感，其余组从 6 个积极维度中随机抽取 */
-function mulberry32(a){
-  return function(){
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
-const rng = mulberry32(SEED);
-const TRIALS = IMAGE_PAIRS.map((t, i) => ({
-  trial: t.trial, A: t.A, B: t.B,
-  dimension: ALL_KEYS[Math.floor(rng() * ALL_KEYS.length)]
-}));
+
+/* 每次打开问卷：随机抽 30 张（组内不重复），两两成对、左右随机，维度纯随机 */
+function buildTrials(){
+  const picked = shuffle(ALL_IDS).slice(0, TOTAL_TRIALS * 2);
+  const trials = [];
+  for(let k = 0; k < TOTAL_TRIALS; k++){
+    let A = picked[2 * k], B = picked[2 * k + 1];
+    if(Math.random() < 0.5) [A, B] = [B, A];
+    trials.push({
+      trial: k + 1, A, B,
+      dimension: ALL_KEYS[Math.floor(Math.random() * ALL_KEYS.length)]
+    });
+  }
+  return trials;
+}
+const TRIALS = buildTrials();
+window.TRIALS = TRIALS;
 
 /* ============ 状态 ============ */
 function makeId(){ return "P" + Date.now().toString().slice(-4) + Math.floor(Math.random() * 10); }
