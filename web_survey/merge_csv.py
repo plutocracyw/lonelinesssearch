@@ -7,7 +7,7 @@
     python merge_csv.py --src 某文件夹        # 指定存放各份 CSV 的文件夹
     python merge_csv.py --out 总表.csv       # 指定输出文件
 
-输入：每名受访者一份 CSV（网页问卷结束页导出，字段与 PsychoPy 版一致）。
+输入：每名受访者一份 CSV（网页问卷结束页导出，字段见 FIELDS）。
 输出：合并后的总表 CSV（UTF-8 BOM，Excel 可直接打开）；同一受访者同一试次重复时保留先出现的一条。
 """
 
@@ -18,9 +18,7 @@ from pathlib import Path
 FIELDS = [
     "participant_id", "age", "gender", "living_alone",
     "activity_convenience",
-    "trial", "image_A", "image_B", "choice_more_lonely",
-    "A_vitality_coldness", "A_social_friendliness", "A_atmosphere_warmth",
-    "B_vitality_coldness", "B_social_friendliness", "B_atmosphere_warmth",
+    "trial", "dimension", "image_A", "image_B", "choice",
     "timestamp",
 ]
 

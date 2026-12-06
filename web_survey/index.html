@@ -31,20 +31,16 @@
   .shot{width:360px;text-align:center;}
   .shot img{width:100%;height:250px;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:#eee;}
   .shot .tag{margin-top:12px;font-size:19px;font-weight:600;}
+  .dimension{display:inline-block;margin:0 auto 6px;padding:6px 16px;border-radius:999px;
+    background:#eff4ff;color:var(--accent);font-size:15px;font-weight:600;}
+  .dim-line{text-align:center;}
   .question{text-align:center;font-size:21px;font-weight:600;margin:14px 0 6px;line-height:1.6;}
-  .hint{text-align:center;color:var(--sub);font-size:16px;margin-bottom:10px;}
+  .explain{text-align:center;color:var(--sub);font-size:16px;margin-bottom:10px;line-height:1.7;}
+  .hint{text-align:center;color:var(--sub);font-size:14px;margin-bottom:10px;}
   .choice-row{display:flex;gap:22px;justify-content:center;margin-top:26px;flex-wrap:wrap;}
   .choice{padding:18px 38px;border:1px solid var(--line);border-radius:14px;background:#f9fafb;font-size:19px;cursor:pointer;}
   .choice:hover{border-color:var(--primary);background:#f3f4f6;}
   .choice.ghost{background:#fff;}
-  /* 评分 */
-  .rate-shot{display:flex;justify-content:center;margin:10px 0;}
-  .rate-shot img{max-width:460px;max-height:270px;border-radius:14px;border:1px solid var(--line);}
-  .dim-title{text-align:center;font-size:19px;font-weight:600;margin:16px 0;line-height:1.6;}
-  .scale{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px;}
-  .scale button{width:180px;padding:16px 12px;border:1px solid var(--line);border-radius:12px;background:#f9fafb;cursor:pointer;font-size:15px;line-height:1.5;}
-  .scale button:hover{border-color:var(--accent);background:#eff4ff;}
-  .scale .num{display:block;font-weight:700;font-size:17px;margin-bottom:4px;}
   .progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 22px;}
   .progress i{display:block;height:100%;background:var(--primary);border-radius:99px;}
   .center{text-align:center;}
@@ -55,7 +51,6 @@
   @media (max-width:720px){
     .form-grid{grid-template-columns:1fr;}
     .shot{width:100%;}
-    .scale button{width:100%;max-width:360px;}
   }
 </style>
 </head>
@@ -71,17 +66,58 @@
 const TOTAL_TRIALS = 15;     // 每位受试者组数
 const REST_EVERY = 5;        // 每 5 组休息一次
 const IMG_DIR = "../150-photos/";
-const DIMENSIONS = [
-  { key:"vitality_coldness",   title:"活力感—冷清感",
-    labels:["非常有活力","比较有活力","一般","比较冷清","非常冷清"] },
-  { key:"social_friendliness", title:"社交友好性—社交不友好性",
-    labels:["非常友好","比较友好","一般","不太友好","非常不友好"] },
-  { key:"atmosphere_warmth",   title:"氛围友善感—冷漠感",
-    labels:["非常友善","比较友善","一般","比较冷漠","非常冷漠"] },
-];
+const SEED = 20261206;
 
-/* 配对表（与 image_study/pair_schedule.csv 一致）：trial, image_A, image_B */
-const TRIALS = [
+/* 7 个评价维度：孤独感 + 6 个积极维度。positive=true 表示只问正向词。 */
+const DIMENSIONS = {
+  loneliness: {
+    label: "孤独感",
+    question: "如果您身处这两个社区环境中，哪一个环境更容易让您感到孤独？",
+    explain: "评价的是场景带给您的感受，而不是判断照片中的人物是否孤独。",
+    positive: false
+  },
+  safety: {
+    label: "感知安全感",
+    question: "想象您白天独自在这两个地方各待一会儿，您在哪个地方会觉得更安全？",
+    explain: "想象独自在场景中停留时，是否感到安全。",
+    positive: true
+  },
+  friendliness: {
+    label: "氛围友善感",
+    question: "哪个地方更让您觉得自己在那里是受欢迎的？",
+    explain: "场景氛围是否让自己感到受欢迎。",
+    positive: true
+  },
+  richness: {
+    label: "视觉丰富感",
+    question: "单看照片，哪个地方看起来有更多不同的东西可看？",
+    explain: "照片中可见的景物和空间要素是否多样。",
+    positive: true
+  },
+  vitality: {
+    label: "场景活力感",
+    question: "从照片看，哪个地方更有日常活动的气息？",
+    explain: "场景是否呈现出日常生活和活动的气息。",
+    positive: true
+  },
+  comfort: {
+    label: "停留舒适感",
+    question: "想象您白天在这两个地方各待一会儿，您在哪个地方会觉得更舒适？",
+    explain: "想象在场景中停留时，是否感到舒适。",
+    positive: true
+  },
+  sociability: {
+    label: "感知社交友好性",
+    question: "从照片看，哪个地方更适合大家停下来打个招呼或聊几句？",
+    explain: "场景是否有利于人们自然地开展日常交往。",
+    positive: true
+  }
+};
+const POSITIVE_KEYS = ["safety", "friendliness", "richness", "vitality", "comfort", "sociability"];
+const ALL_KEYS = ["loneliness", ...POSITIVE_KEYS];
+
+/* 图片对（与 image_study/pair_schedule.csv 一致） */
+const IMAGE_PAIRS = [
   {trial:1,  A:"EXP139", B:"EXP071"},
   {trial:2,  A:"EXP041", B:"EXP024"},
   {trial:3,  A:"EXP022", B:"EXP147"},
@@ -96,14 +132,30 @@ const TRIALS = [
   {trial:12, A:"EXP094", B:"EXP097"},
   {trial:13, A:"EXP010", B:"EXP054"},
   {trial:14, A:"EXP047", B:"EXP093"},
-  {trial:15, A:"EXP082", B:"EXP150"},
+  {trial:15, A:"EXP082", B:"EXP150"}
 ];
 
+/* 可复现伪随机：第 1 组固定孤独感，其余组从 6 个积极维度中随机抽取 */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rng = mulberry32(SEED);
+const TRIALS = IMAGE_PAIRS.map((t, i) => ({
+  trial: t.trial, A: t.A, B: t.B,
+  dimension: ALL_KEYS[Math.floor(rng() * ALL_KEYS.length)]
+}));
+
 /* ============ 状态 ============ */
-const state = { info:{}, trialIdx:0, cur:{}, rows:[] };
+function makeId(){ return "P" + Date.now().toString().slice(-4) + Math.floor(Math.random() * 10); }
+const state = { info:{ participant_id: makeId() }, trialIdx:0, cur:{}, rows:[] };
 const app = document.getElementById("app");
 
-function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
 function imgFile(id){return IMG_DIR + id + ".jpg";}
 
 /* ---------- 页面 1：基本信息 ---------- */
@@ -112,7 +164,7 @@ function renderInfo(){
     <div class="step">第 1 步 / 共 3 步：基本信息</div>
     <p class="sub">仅用于解释评价差异，信息严格保密。编号用于结果文件命名，不对外公开。</p>
     <div class="form-grid">
-      <div class="field"><label>受访者编号</label><input id="f_id" placeholder="例如 P001"></div>
+      <div class="field"><label>受试者编号（系统自动生成）</label><input id="f_id" readonly></div>
       <div class="field"><label>年龄（周岁）</label><input id="f_age" type="number" min="1" max="120"></div>
       <div class="field"><label>性别</label><select id="f_gender"><option value="">请选择</option><option>男</option><option>女</option></select></div>
       <div class="field"><label>是否独自居住</label><select id="f_alone"><option value="">请选择</option><option>是</option><option>否</option></select></div>
@@ -122,18 +174,17 @@ function renderInfo(){
     <div class="btn-row">
       <button class="btn" onclick="submitInfo()">下一步：阅读说明</button>
     </div>`;
+  document.getElementById("f_id").value = state.info.participant_id;
 }
 
 function submitInfo(){
-  const id = document.getElementById("f_id").value.trim();
   const age = document.getElementById("f_age").value.trim();
   const gender = document.getElementById("f_gender").value;
   const alone = document.getElementById("f_alone").value;
   const conv = document.getElementById("f_conv").value;
-  if(!id) return alert("请填写受访者编号");
   if(!age || !(+age>=1 && +age<=120)) return alert("请填写正确的年龄（1–120 的整数）");
   if(!gender||!alone||!conv) return alert("请把下拉选项补全");
-  state.info = { participant_id:id, age:+age, gender, living_alone:alone, activity_convenience:conv };
+  state.info = { participant_id: state.info.participant_id, age:+age, gender, living_alone:alone, activity_convenience:conv };
   renderIntro();
 }
 
@@ -142,11 +193,11 @@ function renderIntro(){
   app.innerHTML = `
     <div class="step">第 2 步 / 共 3 步：实验说明</div>
     <div class="note">
-      请您想象自己正在照片所呈现的社区环境中散步、休息或停留。每次会同时看到两张照片，
-      请根据第一感觉判断：<b>哪一个环境更容易让您产生孤独感</b>。
-      这里评价的是场景带给您的感受，<b>而不是判断照片中的人物是否孤独</b>。<br><br>
-      选完后，会分别对两张照片从三个方面打分：1 分代表左侧积极描述，5 分代表右侧消极描述，
-      分数越高代表该项环境感知越消极。没有标准答案，请按真实感受选择；不方便操作时，调查员可协助点击，但不替您作答。
+      接下来您会看到一组组两张社区照片。每组会给出一个判断角度
+      （例如更安全、更受欢迎、东西更多、更有日常气息、更舒适、更适合打招呼聊天，或哪个更容易感到孤独）。
+      请凭第一感觉，在两张照片里选出更符合该描述的一张。<br><br>
+      这里评价的是场景带给您的感受，<b>而不是判断照片中的人物是否孤独</b>。
+      没有标准答案，请按真实感受选择；不方便操作时，调查员可协助点击，但不替您作答。
     </div>
     <div class="btn-row">
       <button class="btn" onclick="renderPair()">开始正式评价</button>
@@ -161,17 +212,20 @@ function progressHtml(current){
     <div class="step">第 ${cur} / ${TOTAL_TRIALS} 组</div>`;
 }
 
-/* ---------- 页面 3a：A/B 成对比较 ---------- */
+/* ---------- 页面 3：成对比较（单维度二选一） ---------- */
 function renderPair(){
   const t = TRIALS[state.trialIdx];
-  state.cur = { trial:t.trial, image_A:t.A, image_B:t.B, choice:"", A:{}, B:{} };
+  const dim = DIMENSIONS[t.dimension];
+  state.cur = { trial:t.trial, dimension:t.dimension, image_A:t.A, image_B:t.B, choice:"" };
   app.innerHTML = `
     ${progressHtml()}
+    <div class="dim-line"><span class="dimension">${esc(dim.label)}</span></div>
     <div class="pair">
       <div class="shot"><img src="${imgFile(t.A)}" alt="A" loading="lazy"><div class="tag">照片 A</div></div>
       <div class="shot"><img src="${imgFile(t.B)}" alt="B" loading="lazy"><div class="tag">照片 B</div></div>
     </div>
-    <div class="question">如果您身处这两个社区环境中，哪一个环境更容易让您感到孤独？</div>
+    <div class="question">${esc(dim.question)}</div>
+    <div class="explain">${esc(dim.explain)}</div>
     <div class="hint">仅二选一；若实在无法判断可跳过（记为缺失）。</div>
     <div class="choice-row">
       <button class="choice" onclick="choosePair('A')">选择照片 A</button>
@@ -182,31 +236,7 @@ function renderPair(){
 
 function choosePair(choice){
   state.cur.choice = choice;
-  renderRate("A");
-}
-
-/* ---------- 页面 3b：单张图三维度评分 ---------- */
-function renderRate(side, dimIdx=0){
-  const t = TRIALS[state.trialIdx];
-  const imgId = side==="A" ? t.A : t.B;
-  const dim = DIMENSIONS[dimIdx];
-  app.innerHTML = `
-    ${progressHtml()}
-    <div class="rate-shot"><img src="${imgFile(imgId)}" alt="${side}"></div>
-    <div class="dim-title">现在评价照片 ${side}：${esc(dim.title)}</div>
-    <div class="hint">1 分为左侧描述，5 分为右侧描述（第 ${dimIdx+1} / 3 项）</div>
-    <div class="scale">
-      ${dim.labels.map((lab,i)=>`
-        <button onclick="rate('${side}',${dimIdx},${i+1})">
-          <span class="num">${i+1} 分</span>${esc(lab)}
-        </button>`).join("")}
-    </div>`;
-}
-
-function rate(side, dimIdx, score){
-  state.cur[side][DIMENSIONS[dimIdx].key] = score;
-  if(dimIdx < DIMENSIONS.length-1){ renderRate(side, dimIdx+1); return; }
-  if(side==="A"){ renderRate("B"); } else { finishTrial(); }
+  finishTrial();
 }
 
 /* ---------- 组完成：落表 + 休息 / 下一组 ---------- */
@@ -219,14 +249,9 @@ function finishTrial(){
     living_alone: state.info.living_alone,
     activity_convenience: state.info.activity_convenience,
     trial: c.trial,
+    dimension: c.dimension,
     image_A: c.image_A, image_B: c.image_B,
-    choice_more_lonely: c.choice,
-    A_vitality_coldness: c.A.vitality_coldness ?? "",
-    A_social_friendliness: c.A.social_friendliness ?? "",
-    A_atmosphere_warmth: c.A.atmosphere_warmth ?? "",
-    B_vitality_coldness: c.B.vitality_coldness ?? "",
-    B_social_friendliness: c.B.social_friendliness ?? "",
-    B_atmosphere_warmth: c.B.atmosphere_warmth ?? "",
+    choice: c.choice,
     timestamp: new Date().toISOString().slice(0,19),
   });
   state.trialIdx += 1;

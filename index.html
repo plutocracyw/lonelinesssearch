@@ -334,6 +334,27 @@
         .btn-secondary:hover {
             background: #f3f4f6;
         }
+
+        /* 主问卷入口：首屏最醒目 */
+        .btn-main {
+            display: inline-block;
+            margin-top: 34px;
+            padding: 22px 56px;
+            background: #111827;
+            color: #fff;
+            border-radius: 16px;
+            font-size: 26px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 2px;
+            box-shadow: 0 12px 30px rgba(17, 24, 39, 0.18);
+            transition: transform 0.15s, background 0.15s;
+        }
+        .btn-main:hover { background: #1f2937; transform: translateY(-2px); }
+
+        /* 其余次要内容下移弱化，不干扰主问卷 */
+        .secondary { opacity: 0.92; }
+        .secondary h2 { font-size: 20px; color: #374151; }
     </style>
 </head>
 
@@ -351,11 +372,12 @@
     </header>
 
     <section id="home" class="hero">
-        <h1>孤独感</h1>
-        <p>与单一场景的关系</p>
+        <h1>社区场景图片评价问卷</h1>
+        <p>请凭第一感觉，在每组两张照片中选出更符合描述的一张</p>
+        <a href="web_survey/index.html" class="btn-main">开始填写问卷</a>
     </section>
 
-    <section class="section">
+    <section class="section secondary">
         <div style="display:flex; gap:40px; justify-content:center; flex-wrap:wrap; align-items: stretch;">
             <div id="model" class="card">
                 <div>
@@ -381,7 +403,7 @@
         </div>
     </section>
 
-    <section class="section">
+    <section class="section secondary">
         <div style="max-width:700px; margin:auto;">
             <h2 style="margin-bottom:20px;">数据输出</h2>
             <div class="feature-box">
@@ -390,14 +412,14 @@
         </div>
     </section>
 
-    <section class="section" style="text-align:center;">
+    <section class="section secondary" style="text-align:center;">
         <h2>模型结果</h2>
         <div class="output-card">
             <p>暂无分析结果</p>
         </div>
     </section>
 
-    <section id="gallery" class="section" style="background:white; text-align:center;">
+    <section id="gallery" class="section secondary" style="background:white; text-align:center;">
         <h2>实地调研相册</h2>
         <p style="margin-bottom:20px; color:#6b7280;">点击切换地点，查看实拍照片</p>
         <div class="gallery-controls" id="folderControls"></div>
@@ -405,7 +427,7 @@
     </section>
 
     <!-- 问卷星嵌入模块 -->
-    <section id="survey" class="section" style="background:white;">
+    <section id="survey" class="section secondary" style="background:white;">
         <h2 style="text-align:center; margin-bottom:30px;">问卷调研</h2>
         <div class="survey-wrapper">
             <div class="survey-title">社区老年人生活状态与场景感知调研问卷</div>

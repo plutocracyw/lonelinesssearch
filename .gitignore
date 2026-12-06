@@ -23,3 +23,6 @@ Models/
 # ---- 语义分割：输入数据与输出产物（只提交 Codes 源码）----
 语义分割/Data/
 语义分割/Outputs/
+
+# ---- 配平编排表（由 make_pairs_balanced.py 复现生成）----
+image_study/pair_schedule_balanced.csv
