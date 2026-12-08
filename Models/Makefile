@@ -43,6 +43,7 @@ demo:
 > $(PY) 05_mechanism_explain.py
 > $(PY) 07_cluster_scenes.py
 > $(PY) 08_map_geojson.py
+> $(PY) 09_predict_single.py
 > @echo [done] demo finished. OUTPUTS ARE SYNTHETIC DATA, DO NOT USE FOR REAL CONCLUSIONS.
 
 # 真实链路：02 不传 --features，自动读取分割包真实 features.csv
@@ -55,6 +56,7 @@ real: check-pairs
 > $(PY) 05_mechanism_explain.py
 > $(PY) 07_cluster_scenes.py
 > $(PY) 08_map_geojson.py
+> $(PY) 09_predict_single.py
 > @echo [done] real pipeline finished; see Outputs\.
 
 check-pairs:

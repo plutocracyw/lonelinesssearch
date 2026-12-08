@@ -7,7 +7,7 @@
 ## 运行
 
 ```powershell
-# 一键演示（合成数据跑通 01→05）
+# 一键演示（合成数据跑通 01→09）
 .\run_demo.bat
 # 或在 GNU Make 下：make demo
 
@@ -30,6 +30,7 @@
 | 06 | `06_feature_qc.py` | 仅对客观特征 X 做质控（不需要 y） |
 | 07 | `07_cluster_scenes.py` | 无监督聚类场景类型，输出簇标签、特征画像与 PCA 投影 |
 | 08 | `08_map_geojson.py` | 汇总分数/簇标签生成地图演示 GeoJSON（示意坐标，非真实 GPS） |
+| 09 | `09_predict_single.py` | 加载落盘主模型对新特征表出分，XGBoost TreeExplainer 出单图局部 SHAP 推/拉贡献 |
 
 ## 产物（`Outputs/`）
 
@@ -46,6 +47,7 @@
 | `scene_clusters.csv` | 每图簇标签 + 孤独分 + 特征（07 聚类） |
 | `cluster_profiles.csv` | 各簇特征 z-score 均值与代表场景 |
 | `best_svr.joblib` | 全量拟合的主模型（含特征列），供新图预测 |
+| `predictions.csv` | 每样本 SVR/XGB 预测分、各特征局部 SHAP 值与推/拉 Top（09） |
 
 ### 演示图表（`Outputs/figures/`）
 
@@ -61,12 +63,23 @@
 | `threshold_effect.png` | 05 | Top 特征分箱局部依赖曲线，虚线标最陡变化区间（阈值拐点演示） |
 | `cluster_profiles.png` | 07 | 簇×特征画像热力图 |
 | `cluster_scatter.png` | 07 | 聚类 PCA 投影散点（点大小随孤独分） |
+| `shap_single_<id>.png` | 09 | 单图局部 SHAP 条形图（红=推高孤独，绿=缓解） |
 
 图内标签均为英文，规避不同机器中文字体缺失导致的乱码；正式汇报如需中文图，可在脚本绘图段替换标签。
 
 ## 空间分布地图（站点演示页）
 
 `08_map_geojson.py` 把分数与簇标签写成 `web_survey/model_demo/scenes.geojson`，由站点页 `web_survey/model_demo/map.html`（Leaflet）读取：点位按孤独分红—绿上色、半径随分值增大，叠加热力层，弹窗显示簇标签与主要特征占比。GeoJSON 中的坐标为**合成示意网格**，非真实 GPS；真实落地须替换为场景实测坐标。
+
+## 预测新场景（09）
+
+`09_predict_single.py` 构成「特征表 → 出分 → 单图解释」闭环：
+
+- **输入**：一张/多张场景的特征 CSV（列名同 `dataset.csv`，含 `photo_id`）；缺列补 0 并告警，多余列忽略。
+- **出分**：加载 `best_svr.joblib` 主模型输出 0–10 孤独分，另列 XGBoost 对照分。
+- **解释**：复训 XGBoost 用 TreeExplainer 算各特征对该样本的局部 SHAP 贡献，正=推高孤独、负=缓解，输出 `predictions.csv` 与每图条形图。
+- **用法**：`python 09_predict_single.py --input Data/features_predict.csv`；不带 `--input` 回退训练集回代演示。
+- **限制**：当前模型在合成小样本上拟合，真实新图特征分布不同，出分仅演示管线；局部 SHAP 方向以 05 全局稳健因子为准，真实数据到位后需重训复核。
 
 ## 口径说明
 
