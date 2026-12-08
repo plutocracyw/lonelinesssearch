@@ -13,6 +13,10 @@
 用法：
     python 09_predict_single.py --input Data/features_predict.csv
     python 09_predict_single.py                 # 回代训练集演示
+
+TODO（演示阶段未实现，详见 README「待补缺口」）：
+    - 在线单图分割提特征：当前输入是特征表，缺「原图 → 分割 → 13 项占比」的单图推理；
+    - 前端上传预测页：缺站点上传入口与 SHAP 图回显。
 """
 from __future__ import annotations
 import argparse

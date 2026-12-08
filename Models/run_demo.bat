@@ -16,6 +16,12 @@ echo. && echo === 04 SVR 回归主模型 ===
 "%PY%" 04_regression_main.py
 echo. && echo === 05 机制解释 ===
 "%PY%" 05_mechanism_explain.py
+echo. && echo === 07 场景聚类 ===
+"%PY%" 07_cluster_scenes.py
+echo. && echo === 08 地图 GeoJSON ===
+"%PY%" 08_map_geojson.py
+echo. && echo === 09 单图预测与局部 SHAP ===
+"%PY%" 09_predict_single.py --plots 8
 echo.
 echo 全部流程结束，产物见 Outputs\。本批次为合成数据，禁止写入正式结论。
 pause

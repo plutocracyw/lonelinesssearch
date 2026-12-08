@@ -17,8 +17,8 @@ help:
 > chcp 65001 >nul
 > @echo ===== Make targets =====
 > @echo make env     建立/重建建模虚拟环境并安装依赖（首次或换机器用一次）
-> @echo make demo     合成数据跑通 01-05 全流程（流程演示，禁止写入正式结论）
-> @echo make real     真实数据跑 01-05（前置：Data\pairs.csv 已放好 + 分割 features.csv 存在）
+> @echo make demo     合成数据跑通 01-09 全流程（流程演示，禁止写入正式结论）
+> @echo make real     真实数据跑 01-09（前置：Data\pairs.csv 已放好 + 分割 features.csv 存在）
 > @echo make qc      仅对真实分割特征做 X 侧质控（脚本 06，不需要 y）
 > @echo make seg      调用分割环境批量跑 Data\photos 的语义分割（--no-overlay，只出 CSV）
 > @echo make clean    删除 demo 可再生成产物；保留真实 X 质控文件与真实分割特征

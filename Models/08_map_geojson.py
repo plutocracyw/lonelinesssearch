@@ -3,6 +3,7 @@
 08 生成地图演示用 GeoJSON：读取场景聚类/分数表，赋示意坐标，输出站点静态 GeoJSON。
 
 注意：坐标为演示用合成网格点位，**非真实 GPS**；真实落地需替换为场景实测坐标。
+TODO：接入现场采集的场景经纬度后，替换下方示意网格坐标生成逻辑。
 输出：web_survey/model_demo/scenes.geojson
 """
 from __future__ import annotations
