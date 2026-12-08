@@ -14,6 +14,8 @@ import { getStore } from "@netlify/blobs";
 
 const SCHEDULE_PATH = "/web_survey/schedule.csv";
 const CACHE_TTL_MS = 60_000;
+/* 队列池名：需要清空已用卷号时，把版本号 +1（如 v2 -> v3），旧池自动废弃。 */
+const STORE_NAME = "survey-assign-v2";
 
 let cachedTotal = 0;
 let cachedAt = 0;
@@ -70,7 +72,7 @@ function pickNext(used, total) {
 export default async (req) => {
   const url = new URL(req.url);
   const action = url.searchParams.get("action") || "next";
-  const store = getStore({ name: "survey-assign", consistency: "strong" });
+  const store = getStore({ name: STORE_NAME, consistency: "strong" });
 
   let total;
   try {
