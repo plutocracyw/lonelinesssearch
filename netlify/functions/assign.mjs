@@ -8,10 +8,15 @@ import { getStore } from "@netlify/blobs";
  *   GET /.netlify/functions/assign?action=next   取最小未用段号并占用
  *   GET /.netlify/functions/assign?action=status  查看已用/剩余（调试与兜底用）
  *
- * 注意：TOTAL_SEGMENTS 必须与 web_survey/schedule.csv 的段数一致；
- * 重算排程表后，请同步修改这里的数字。
+ * 段数上限不写死：运行时读取同站 web_survey/schedule.csv，
+ * 按其中 participant 去重计数，表有多少段就允许发多少份；重算排程表后无需改本文件。
  */
-const TOTAL_SEGMENTS = 329;
+
+const SCHEDULE_PATH = "/web_survey/schedule.csv";
+const CACHE_TTL_MS = 60_000;
+
+let cachedTotal = 0;
+let cachedAt = 0;
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -26,9 +31,37 @@ async function readPool(store) {
   return { pool, etag: meta?.etag ?? null };
 }
 
-function pickNext(used) {
+/* 读取排程表段数（participant 去重计数），内存缓存 60 秒。 */
+async function loadTotal() {
+  const now = Date.now();
+  if (cachedTotal > 0 && now - cachedAt < CACHE_TTL_MS) return cachedTotal;
+
+  const base =
+    process.env.URL || process.env.NETLIFY_SITE_URL || process.env.DEPLOY_URL || "";
+  const resp = await fetch(base + SCHEDULE_PATH, {
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!resp.ok) throw new Error(`schedule fetch failed: ${resp.status}`);
+
+  const lines = (await resp.text()).trim().split(/\r?\n/);
+  if (lines.length < 2) throw new Error("schedule empty");
+  const head = lines[0].split(",");
+  const idx = head.indexOf("participant");
+  if (idx < 0) throw new Error("schedule header missing participant");
+
+  const participants = new Set();
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    participants.add(lines[i].split(",")[idx]);
+  }
+  cachedTotal = participants.size;
+  cachedAt = now;
+  return cachedTotal;
+}
+
+function pickNext(used, total) {
   const taken = new Set(used);
-  for (let no = 1; no <= TOTAL_SEGMENTS; no++) {
+  for (let no = 1; no <= total; no++) {
     if (!taken.has(no)) return no;
   }
   return null;
@@ -39,12 +72,19 @@ export default async (req) => {
   const action = url.searchParams.get("action") || "next";
   const store = getStore({ name: "survey-assign", consistency: "strong" });
 
+  let total;
+  try {
+    total = await loadTotal();
+  } catch (e) {
+    return json({ error: "schedule unavailable", detail: String(e) }, 503);
+  }
+
   if (action === "status") {
     const { pool } = await readPool(store);
     return json({
-      total: TOTAL_SEGMENTS,
+      total,
       used: pool.used,
-      remaining: TOTAL_SEGMENTS - pool.used.length,
+      remaining: total - pool.used.length,
     });
   }
 
@@ -53,7 +93,7 @@ export default async (req) => {
   /* Blobs 无原子锁：用 ETag 条件写 + 重试，尽量避免并发覆盖导致同号。 */
   for (let attempt = 0; attempt < 5; attempt++) {
     const { pool, etag } = await readPool(store);
-    const no = pickNext(pool.used);
+    const no = pickNext(pool.used, total);
     if (no === null) return json({ error: "no segment left" }, 409);
 
     const next = { used: [...pool.used, no], updatedAt: new Date().toISOString() };
@@ -67,8 +107,8 @@ export default async (req) => {
       return json({
         no,
         id: "P" + String(no).padStart(3, "0"),
-        total: TOTAL_SEGMENTS,
-        remaining: TOTAL_SEGMENTS - next.used.length,
+        total,
+        remaining: total - next.used.length,
       });
     } catch (e) {
       if (attempt === 4) return json({ error: "assign failed", detail: String(e) }, 500);

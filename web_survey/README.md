@@ -52,7 +52,7 @@
 
 - 确保 `web_survey/index.html` 与 `150-photos/` 的相对目录关系不变；
 - 网站首页"开始填写问卷"按钮已指向 `web_survey/index.html`；
-- 发号段数上限在函数 `TOTAL_SEGMENTS` 常量中，重算排程表后需与 `schedule.csv` 段数同步。
+- 发号段数上限由函数读取 `schedule.csv` 自动统计（participant 去重计数），表有多少段就允许发多少份，重算排程表后无需手工同步函数。
 
 ## 分层配平排程表（多人覆盖用）
 
