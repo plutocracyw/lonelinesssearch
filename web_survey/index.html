@@ -121,6 +121,8 @@ const ALL_KEYS = ["loneliness", ...POSITIVE_KEYS];
 
 /* 配平排程表（离线生成：每图每维度曝光 25–30 次，单人段内照片不重复） */
 const SCHEDULE_URL = "schedule.csv";
+/* 多设备自动发号接口（Netlify Function + Blobs）；不可用时回退手动填卷号。 */
+const ASSIGN_URL = "/.netlify/functions/assign";
 let SCHEDULE = null; // { "P001": [{dimension, A, B}, ...] }
 
 function shuffle(arr){
@@ -181,8 +183,8 @@ function renderInfo(){
     <div class="step">第 1 步 / 共 3 步：基本信息</div>
     <p class="sub">仅用于解释评价差异，信息严格保密。编号用于结果文件命名，不对外公开。</p>
     <div class="form-grid">
-      <div class="field"><label>问卷卷号（调查员分配，1–${maxNo}）</label>
-        <input id="f_no" type="number" min="1" max="${maxNo}" placeholder="由调查员填写"></div>
+      <div class="field"><label>问卷卷号（系统自动分配）</label>
+        <input id="f_no" type="number" min="1" max="${maxNo}" placeholder="提交后自动分配" readonly></div>
       <div class="field"><label>受试者编号（自动生成）</label><input id="f_id" readonly></div>
       <div class="field"><label>年龄（周岁）</label><input id="f_age" type="number" min="1" max="120"></div>
       <div class="field"><label>性别</label><select id="f_gender"><option value="">请选择</option><option>男</option><option>女</option></select></div>
@@ -190,26 +192,43 @@ function renderInfo(){
       <div class="field"><label>社区活动便利程度</label>
         <select id="f_conv"><option value="">请选择</option><option>方便</option><option>一般</option><option>不太方便</option></select></div>
     </div>
-    <div class="hint">${SCHEDULE ? "排程表已加载。" : "排程表加载中，请稍候…"}</div>
+    <div class="hint">${SCHEDULE ? "排程表已加载。" : "排程表加载中，请稍候…"} <span id="f_remain"></span></div>
     <div class="btn-row">
       <button class="btn" onclick="submitInfo()">下一步：阅读说明</button>
     </div>`;
   document.getElementById("f_no").addEventListener("input", syncId);
 }
 
-function submitInfo(){
+async function submitInfo(){
   if(!SCHEDULE) return alert("排程表尚未加载完成，请刷新页面重试");
   const maxNo = Object.keys(SCHEDULE).length;
-  const no = parseInt(document.getElementById("f_no").value.trim(), 10);
-  if(!no || no < 1 || no > maxNo) return alert(`请填写有效卷号（1–${maxNo}）`);
-  const key = "P" + String(no).padStart(3, "0");
-  if(!SCHEDULE[key]) return alert("该卷号不存在，请核对");
   const age = document.getElementById("f_age").value.trim();
   const gender = document.getElementById("f_gender").value;
   const alone = document.getElementById("f_alone").value;
   const conv = document.getElementById("f_conv").value;
   if(!age || !(+age>=1 && +age<=120)) return alert("请填写正确的年龄（1–120 的整数）");
   if(!gender||!alone||!conv) return alert("请把下拉选项补全");
+
+  /* 优先调用自动发号接口取当前未用卷号；接口不可用时回退手动填写。 */
+  let no = null;
+  try{
+    const r = await fetch(ASSIGN_URL + "?action=next", { headers:{ "Accept":"application/json" } });
+    if(r.ok){
+      const d = await r.json();
+      if(d && d.no) no = d.no;
+    }
+  }catch(e){ no = null; }
+
+  if(!no){
+    const input = document.getElementById("f_no");
+    input.readOnly = false;
+    no = parseInt(input.value.trim(), 10);
+    if(!no || no < 1 || no > maxNo) return alert(`自动发号不可用，请手动填写有效卷号（1–${maxNo}）`);
+  }
+  const key = "P" + String(no).padStart(3, "0");
+  if(!SCHEDULE[key]) return alert("该卷号不存在，请核对");
+  document.getElementById("f_no").value = no;
+  document.getElementById("f_id").value = key;
   state.trials = loadSegment(no);
   state.info = { participant_id:key, schedule_no:no, age:+age, gender, living_alone:alone, activity_convenience:conv };
   renderIntro();
@@ -370,6 +389,19 @@ function exportCSV(){
   URL.revokeObjectURL(a.href);
 }
 
+/* 读取剩余份数（仅展示；失败不阻塞问卷）。 */
+async function refreshRemain(){
+  const el = document.getElementById("f_remain");
+  if(!el) return;
+  try{
+    const r = await fetch(ASSIGN_URL + "?action=status", { headers:{ "Accept":"application/json" } });
+    if(r.ok){
+      const d = await r.json();
+      el.textContent = `本批次剩余 ${d.remaining} 份`;
+    }
+  }catch(e){ el.textContent = ""; }
+}
+
 async function init(){
   renderInfo();
   try{
@@ -377,6 +409,7 @@ async function init(){
     SCHEDULE = parseSchedule(await resp.text());
   }catch(e){ SCHEDULE = null; }
   renderInfo();
+  refreshRemain();
 }
 init();
 </script>

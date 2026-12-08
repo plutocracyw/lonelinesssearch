@@ -2,6 +2,7 @@
 **/results/
 __pycache__/
 *.pyc
+node_modules/
 
 # ---- 临时/锁文件 ----
 ~$*

@@ -1,0 +1,8 @@
+{
+  "name": "lonelinesssearch",
+  "private": true,
+  "description": "社区场景孤独感知图片评价问卷站点",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}
