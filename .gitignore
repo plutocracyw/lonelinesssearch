@@ -16,7 +16,10 @@ node_modules/
 # ---- 调研原图目录（体积大，按需单独管理）----
 调研照片/调研照片/
 paring images/
-Models/
+
+# ---- 建模流水线：只提交源码，忽略输入数据与可再生产物 ----
+Models/Data/
+Models/Outputs/
 
 # ---- Python 虚拟环境 ----
 **/.venv/
