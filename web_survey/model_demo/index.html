@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>预测模型流程演示 · 社区场景孤独感知研究</title>
+<style>
+  :root{
+    --bg:#f3f4f6; --card:#ffffff; --ink:#111827; --sub:#4b5563;
+    --line:#d1d5db; --primary:#1f2937; --accent:#1d4ed8; --warn:#b45309;
+    --raise:#c0392b; --relieve:#27ae60;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei","Noto Sans SC",sans-serif;}
+  body{background:var(--bg);color:var(--ink);min-height:100vh;font-size:17px;}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 70px;}
+  h1{font-size:28px;font-weight:700;margin-bottom:10px;}
+  .sub{color:var(--sub);font-size:16px;line-height:1.8;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:22px;}
+  .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:16px;}
+  .back:hover{text-decoration:underline;}
+  .note{background:#fffbeb;border-left:4px solid var(--warn);padding:18px 20px;border-radius:10px;
+    color:#374151;font-size:15.5px;line-height:1.9;margin:18px 0;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:26px;box-shadow:0 4px 18px rgba(0,0,0,.06);margin-bottom:26px;}
+  h2{font-size:20px;font-weight:700;margin-bottom:14px;}
+  /* 流程步骤 */
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+  .step{background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:14px;}
+  .step .no{font-size:13px;color:var(--accent);font-weight:700;}
+  .step .t{font-size:15px;font-weight:600;margin:6px 0 4px;}
+  .step .d{font-size:13.5px;color:var(--sub);line-height:1.6;}
+  /* 图卡片 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  figure{background:#f9fafb;border:1px solid var(--line);border-radius:14px;padding:16px;}
+  figure img{width:100%;border-radius:10px;border:1px solid var(--line);background:#fff;}
+  figcaption{margin-top:12px;font-size:15px;font-weight:600;}
+  figcaption p{font-weight:400;color:var(--sub);font-size:14px;margin-top:4px;line-height:1.7;}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:10px;}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:center;}
+  th{background:#f9fafb;}
+  td.l,th.l{text-align:left;}
+  .best{font-weight:700;color:var(--accent);}
+  .groups{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px;}
+  .group{border:1px solid var(--line);border-radius:12px;padding:16px;}
+  .group h3{font-size:15.5px;margin-bottom:10px;}
+  .group.raise h3{color:var(--raise);}
+  .group.relieve h3{color:var(--relieve);}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;}
+  .tag{padding:6px 12px;border-radius:999px;font-size:13.5px;background:#f3f4f6;}
+  .group.raise .tag{background:#fbeae9;color:var(--raise);}
+  .group.relieve .tag{background:#e8f5ee;color:var(--relieve);}
+  .foot{color:var(--sub);font-size:13.5px;line-height:1.8;margin-top:16px;}
+  @media (max-width:820px){
+    .pipeline{grid-template-columns:1fr 1fr;}
+    .grid{grid-template-columns:1fr;}
+    .groups{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>预测模型流程演示</h1>
+      <p class="sub">社区场景孤独感知研究 · 从成对比较评分到回归预测与机制解释</p>
+    </div>
+    <a class="back" href="../index.html">← 返回问卷</a>
+  </div>
+
+  <div class="note">
+    <b>演示口径：</b>本页图表与指标均由<b>合成（模拟）数据</b>跑通全流程所得，仅用于验证链路可运行、展示可视化效果。
+    当前样本量小且人为设定了特征—感受的对应关系，存在过拟合；<b>不代表真实调研性能，也不构成因果结论</b>。
+    真实问卷回收、语义分割特征到位后，将以真实数据重新拟合并复核以下结果。
+  </div>
+
+  <!-- 流水线 -->
+  <div class="card">
+    <h2>建模流水线</h2>
+    <div class="pipeline">
+      <div class="step"><div class="no">01</div><div class="t">成对评分</div><div class="d">Bradley-Terry 把二选一结果转为每张图 0–10 孤独分（越高越孤独）。</div></div>
+      <div class="step"><div class="no">02</div><div class="t">构建数据集</div><div class="d">合并场景特征与评分，质控、派生特征并做特征选择。</div></div>
+      <div class="step"><div class="no">03</div><div class="t">分类筛选</div><div class="d">上下分位二分类，对比五种分类算法的交叉验证表现。</div></div>
+      <div class="step"><div class="no">04</div><div class="t">回归预测</div><div class="d">SVR(RBF) 回归主模型，与线性/树模型/均值基线对照。</div></div>
+      <div class="step"><div class="no">05</div><div class="t">机制解释</div><div class="d">相关分析 + 正则化系数 + 随机森林重要性，筛稳健影响因子。</div></div>
+    </div>
+  </div>
+
+  <!-- 图表 -->
+  <div class="card">
+    <h2>结果可视化</h2>
+    <div class="grid">
+      <figure>
+        <img src="figures/score_distribution.png" alt="孤独分分布直方图" loading="lazy">
+        <figcaption>孤独分分布（01）<p>40 张场景图的 BT 孤独分分布，分值连续、覆盖低—高各档。</p></figcaption>
+      </figure>
+      <figure>
+        <img src="figures/score_top_bottom.png" alt="最孤独与最疗愈场景榜单" loading="lazy">
+        <figcaption>最孤独 / 最疗愈 Top8（01）<p>左：孤独分最高的场景；右：最能缓解孤独的场景。</p></figcaption>
+      </figure>
+      <figure>
+        <img src="figures/classifier_comparison.png" alt="分类算法对比" loading="lazy">
+        <figcaption>五种分类算法对比（03）<p>准确率 / F1 / AUC 交叉验证对照。合成数据下指标偏满分，属过拟合，不作真实性能参考。</p></figcaption>
+      </figure>
+      <figure>
+        <img src="figures/regression_obs_vs_pred.png" alt="观测值与预测值散点" loading="lazy">
+        <figcaption>回归：观测值 vs 预测值（04）<p>SVR 留一法预测散点，虚线为 y=x；点越贴近直线预测越准。</p></figcaption>
+      </figure>
+      <figure>
+        <img src="figures/regression_metrics.png" alt="各回归模型指标对比" loading="lazy">
+        <figcaption>各回归模型指标对比（04）<p>左：R² 越高越好；右：RMSE 越低越好。均值基线作为对照。</p></figcaption>
+      </figure>
+      <figure>
+        <img src="figures/mechanism_coef.png" alt="特征关联方向图" loading="lazy">
+        <figcaption>特征与孤独感的关联方向（05）<p>红色 = 倾向抬高孤独感；绿色 = 倾向缓解（疗愈）孤独感。当前为相关分析，非因果。</p></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <!-- 回归指标 -->
+  <div class="card">
+    <h2>回归模型对照（合成数据 · 留一法）</h2>
+    <table>
+      <tr><th class="l">模型</th><th>R²（越高越好）</th><th>RMSE（越低越好）</th><th>MAE（越低越好）</th></tr>
+      <tr><td class="l best">SVR_RBF（主模型）</td><td class="best">0.769</td><td class="best">1.181</td><td class="best">0.836</td></tr>
+      <tr><td class="l">Lasso</td><td>0.743</td><td>1.245</td><td>0.923</td></tr>
+      <tr><td class="l">Ridge</td><td>0.716</td><td>1.309</td><td>0.982</td></tr>
+      <tr><td class="l">Linear</td><td>0.703</td><td>1.338</td><td>1.012</td></tr>
+      <tr><td class="l">Random Forest</td><td>0.698</td><td>1.349</td><td>0.960</td></tr>
+      <tr><td class="l">KNN</td><td>0.642</td><td>1.470</td><td>1.100</td></tr>
+      <tr><td class="l">均值基线（Baseline）</td><td>-0.085</td><td>2.558</td><td>2.126</td></tr>
+    </table>
+    <p class="foot">注：R² 为相对于均值基线的解释方差；基线 R² 为负说明模型相比直接取均值确有提升。数值来自小样本合成数据，仅供流程演示。</p>
+  </div>
+
+  <!-- 机制因子 -->
+  <div class="card">
+    <h2>稳健影响因子（05 · 三法命中 ≥2）</h2>
+    <div class="groups">
+      <div class="group raise">
+        <h3>↑ 倾向抬高孤独感</h3>
+        <div class="tags">
+          <span class="tag">建筑/硬质占比 BVI</span><span class="tag">围合感 ENCLOSURE</span>
+          <span class="tag">车辆 VEHICLE</span><span class="tag">道路 ROAD</span>
+          <span class="tag">街道可见度 SVI</span>
+        </div>
+      </div>
+      <div class="group relieve">
+        <h3>↓ 倾向缓解孤独感</h3>
+        <div class="tags">
+          <span class="tag">绿化可视度 GVI</span><span class="tag">水体 WATER</span>
+          <span class="tag">座椅 SEAT</span><span class="tag">配套设施 FACILITY</span>
+          <span class="tag">人群 PERSON</span><span class="tag">活动气息 ACTIVITY</span>
+        </div>
+      </div>
+    </div>
+    <p class="foot">特征方向依据 Pearson / Spearman 相关、正则化系数与随机森林重要性交叉验证；仅描述关联，真实数据扩样后需再复核。</p>
+  </div>
+
+  <p class="foot">研究项目：社区场景孤独感知图片评价实验 ｜ 问卷与模型演示均为静态页面，结果数据离线导出后在本地流水线处理。</p>
+</div>
+</body>
+</html>
