@@ -3,6 +3,7 @@ pandas>=2.0
 numpy>=1.26
 scipy>=1.10
 matplotlib>=3.7
-# 可选（不装也能跑，仅少对照/图）：
+xgboost>=2.0
+shap>=0.45
+# 可选（不装也能跑，仅少对照列）：
 # trueskill   -> 01 的 TrueSkill 对照列
-# shap        -> 05 的 SHAP 解释（当前用随机森林重要性兜底）

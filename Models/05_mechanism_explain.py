@@ -20,6 +20,14 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import RidgeCV, LassoCV
 from sklearn.ensemble import RandomForestRegressor
+try:
+    import shap
+    from xgboost import XGBRegressor
+    _HAS_SHAP = True
+except Exception:
+    shap = None
+    XGBRegressor = None
+    _HAS_SHAP = False
 from common import DEFAULT_DATASET, SCORE_COL, FIG_DIR, log, read_csv_safe, write_csv
 
 DROP_COLS = {"photo_id", SCORE_COL, "games", "flag_bad_other", "community",
@@ -63,6 +71,23 @@ def main() -> int:
     lasso_b = lasso.named_steps["m"].coef_
     rf_imp = rf.named_steps["m"].feature_importances_
 
+    # SHAP 全局重要性（树模型 TreeExplainer；缺失/异常时回退为空，由 RF 重要性兜底）
+    shap_imp = np.full(len(feats), np.nan)
+    if _HAS_SHAP:
+        try:
+            explainer_model = XGBRegressor(
+                n_estimators=300, max_depth=3, learning_rate=0.05,
+                subsample=0.8, colsample_bytree=0.8, reg_lambda=1.0,
+                objective="reg:squarederror", n_jobs=1, random_state=0)
+            explainer_model.fit(X, y)
+            explainer = shap.TreeExplainer(explainer_model)
+            shap_values = explainer.shap_values(X)
+            shap_imp = np.abs(np.asarray(shap_values)).mean(axis=0)
+            log("SHAP 已计算（XGBoost TreeExplainer），全局重要性 = mean|SHAP|。")
+        except Exception as e:
+            log(f"SHAP 计算跳过（{type(e).__name__}: {e}），回退随机森林重要性。")
+            shap_imp = np.full(len(feats), np.nan)
+
     coef = pd.DataFrame({
         "feature": feats,
         "pearson_r": corr.set_index("feature").loc[feats, "pearson_r"].values,
@@ -70,6 +95,7 @@ def main() -> int:
         "ridge_coef_std": np.round(ridge_b, 4),
         "lasso_coef_std": np.round(lasso_b, 4),
         "rf_importance": np.round(rf_imp, 4),
+        "shap_importance": np.round(shap_imp, 4),
     })
 
     # 稳健命中：相关显著(p<0.05) 1 次；Lasso 保留(≠0) 1 次；RF 重要性前一半 1 次
@@ -94,6 +120,8 @@ def main() -> int:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+
+        # 3.1 相关方向条形
         show = coef.sort_values("pearson_r")
         fig, ax = plt.subplots(figsize=(7, 4.5))
         ypos = np.arange(len(show))
@@ -107,6 +135,57 @@ def main() -> int:
         fig.savefig(FIG_DIR / "mechanism_coef.png", dpi=140)
         plt.close(fig)
         log("已出图 Outputs/figures/mechanism_coef.png")
+
+        # 3.2 SHAP 全局重要性（颜色仍按相关方向区分抬升/缓解）
+        if _HAS_SHAP and coef["shap_importance"].notna().any():
+            sh = coef.sort_values("shap_importance")
+            fig, ax = plt.subplots(figsize=(7, 4.5))
+            ypos = np.arange(len(sh))
+            ccolors = ["#c0392b" if v > 0 else "#27ae60" for v in sh.pearson_r]
+            ax.barh(ypos, sh.shap_importance, color=ccolors, alpha=0.85)
+            ax.set_yticks(ypos); ax.set_yticklabels(sh.feature)
+            ax.set_xlabel("mean(|SHAP|) magnitude")
+            ax.set_title("SHAP global feature importance")
+            fig.tight_layout()
+            fig.savefig(FIG_DIR / "shap_global.png", dpi=140)
+            plt.close(fig)
+            log("已出图 Outputs/figures/shap_global.png")
+
+        # 3.3 分箱局部依赖：Top 特征的孤独分随特征变化曲线，虚线标最陡区间（阈值拐点演示）
+        imp_col = "shap_importance" if coef["shap_importance"].notna().any() else "rf_importance"
+        top_feats = coef.dropna(subset=[imp_col]).nlargest(4, imp_col)["feature"].tolist()
+        if top_feats:
+            nrow = int(np.ceil(len(top_feats) / 2))
+            fig, axes = plt.subplots(nrow, 2, figsize=(10, 3.4 * nrow))
+            axes = np.atleast_1d(axes).ravel()
+            for ax, f in zip(axes, top_feats):
+                x = df[f].to_numpy(dtype=float)
+                nb = min(5, len(np.unique(x)))
+                try:
+                    bins = pd.qcut(x, nb, duplicates="drop")
+                except Exception:
+                    bins = pd.cut(x, nb)
+                tmp = pd.DataFrame({"x": x, "y": y, "b": bins})
+                agg = (tmp.groupby("b", observed=True)
+                          .agg(xm=("x", "mean"), ym=("y", "mean"))
+                          .dropna())
+                ax.scatter(x, y, alpha=0.35, color="#888", s=18)
+                ax.plot(agg.xm, agg.ym, "-o", color="#2e6fb7", lw=2, ms=5)
+                if len(agg) >= 3:
+                    diffs = np.abs(np.diff(agg.ym.to_numpy()))
+                    k = int(np.argmax(diffs))
+                    ax.axvline(float(agg.xm.iloc[k:k + 2].mean()),
+                               ls="--", color="#c0392b", lw=1)
+                ax.set_title(f, fontsize=11)
+                ax.set_xlabel(f)
+                ax.set_ylabel("loneliness score")
+            for ax in axes[len(top_feats):]:
+                ax.axis("off")
+            fig.suptitle("Binned local dependence (steepest segment dashed; synthetic sample)")
+            fig.tight_layout()
+            fig.savefig(FIG_DIR / "threshold_effect.png", dpi=140)
+            plt.close(fig)
+            log("已出图 Outputs/figures/threshold_effect.png")
     except Exception as e:
         log(f"跳过图形输出（{type(e).__name__}），CSV 结果不受影响。")
     return 0

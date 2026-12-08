@@ -80,8 +80,8 @@
       <div class="step"><div class="no">01</div><div class="t">成对评分</div><div class="d">Bradley-Terry 把二选一结果转为每张图 0–10 孤独分（越高越孤独）。</div></div>
       <div class="step"><div class="no">02</div><div class="t">构建数据集</div><div class="d">合并场景特征与评分，质控、派生特征并做特征选择。</div></div>
       <div class="step"><div class="no">03</div><div class="t">分类筛选</div><div class="d">上下分位二分类，对比五种分类算法的交叉验证表现。</div></div>
-      <div class="step"><div class="no">04</div><div class="t">回归预测</div><div class="d">SVR(RBF) 回归主模型，与线性/树模型/均值基线对照。</div></div>
-      <div class="step"><div class="no">05</div><div class="t">机制解释</div><div class="d">相关分析 + 正则化系数 + 随机森林重要性，筛稳健影响因子。</div></div>
+      <div class="step"><div class="no">04</div><div class="t">回归预测</div><div class="d">SVR(RBF) 回归主模型，与线性/树模型/XGBoost/均值基线对照。</div></div>
+      <div class="step"><div class="no">05</div><div class="t">机制解释</div><div class="d">相关分析 + 正则化系数 + RF/SHAP 重要性，筛稳健影响因子与阈值拐点。</div></div>
     </div>
   </div>
 
@@ -113,6 +113,14 @@
         <img src="figures/mechanism_coef.png" alt="特征关联方向图" loading="lazy">
         <figcaption>特征与孤独感的关联方向（05）<p>红色 = 倾向抬高孤独感；绿色 = 倾向缓解（疗愈）孤独感。当前为相关分析，非因果。</p></figcaption>
       </figure>
+      <figure>
+        <img src="figures/shap_global.png" alt="SHAP 全局重要性" loading="lazy">
+        <figcaption>SHAP 全局特征重要性（05）<p>柱长为 mean(|SHAP|)，颜色按相关方向区分抬升 / 缓解；绿视率、建筑占比对预测贡献最突出。</p></figcaption>
+      </figure>
+      <figure>
+        <img src="figures/threshold_effect.png" alt="分箱局部依赖与拐点" loading="lazy">
+        <figcaption>特征阈值效应曲线（05）<p>Top 特征分箱后的孤独分均值折线，虚线标最陡变化区间；用于定位非线性拐点，小样本仅演示形态。</p></figcaption>
+      </figure>
     </div>
   </div>
 
@@ -123,6 +131,7 @@
       <tr><th class="l">模型</th><th>R²（越高越好）</th><th>RMSE（越低越好）</th><th>MAE（越低越好）</th></tr>
       <tr><td class="l best">SVR_RBF（主模型）</td><td class="best">0.769</td><td class="best">1.181</td><td class="best">0.836</td></tr>
       <tr><td class="l">Lasso</td><td>0.743</td><td>1.245</td><td>0.923</td></tr>
+      <tr><td class="l">XGBoost</td><td>0.723</td><td>1.292</td><td>0.929</td></tr>
       <tr><td class="l">Ridge</td><td>0.716</td><td>1.309</td><td>0.982</td></tr>
       <tr><td class="l">Linear</td><td>0.703</td><td>1.338</td><td>1.012</td></tr>
       <tr><td class="l">Random Forest</td><td>0.698</td><td>1.349</td><td>0.960</td></tr>
@@ -153,7 +162,7 @@
         </div>
       </div>
     </div>
-    <p class="foot">特征方向依据 Pearson / Spearman 相关、正则化系数与随机森林重要性交叉验证；仅描述关联，真实数据扩样后需再复核。</p>
+    <p class="foot">特征方向依据 Pearson / Spearman 相关、正则化系数、随机森林与 SHAP 重要性交叉验证；仅描述关联，真实数据扩样后需再复核。</p>
   </div>
 
   <p class="foot">研究项目：社区场景孤独感知图片评价实验 ｜ 问卷与模型演示均为静态页面，结果数据离线导出后在本地流水线处理。</p>

@@ -25,6 +25,12 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.svm import SVR
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
 import joblib
+try:
+    from xgboost import XGBRegressor
+    _HAS_XGB = True
+except Exception:
+    XGBRegressor = None
+    _HAS_XGB = False
 from common import (DEFAULT_DATASET, SCORE_COL, FIG_DIR,
                     log, read_csv_safe, write_csv, make_plot)
 
@@ -33,7 +39,7 @@ DROP_COLS = {"photo_id", SCORE_COL, "games", "flag_bad_other", "community",
 
 
 def regressors() -> dict:
-    return {
+    models = {
         "Baseline_Mean": Pipeline([("sc", StandardScaler()),
                                    ("m", DummyRegressor(strategy="mean"))]),
         "Linear": Pipeline([("sc", StandardScaler()), ("m", LinearRegression())]),
@@ -47,6 +53,12 @@ def regressors() -> dict:
         "RF": Pipeline([("sc", StandardScaler()),
                         ("m", RandomForestRegressor(n_estimators=300, random_state=0))]),
     }
+    if _HAS_XGB:
+        models["XGBoost"] = Pipeline([("sc", StandardScaler()), ("m", XGBRegressor(
+            n_estimators=300, max_depth=3, learning_rate=0.05,
+            subsample=0.8, colsample_bytree=0.8, reg_lambda=1.0,
+            objective="reg:squarederror", n_jobs=1, random_state=0))])
+    return models
 
 
 def metrics(y_true, y_pred):

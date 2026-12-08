@@ -15,7 +15,7 @@
 .\run_real.bat   # 或 make real
 ```
 
-虚拟环境：`.venv\Scripts\python.exe`；依赖见 `requirements_model.txt`（scikit-learn / pandas / numpy / scipy / matplotlib）。
+虚拟环境：`.venv\Scripts\python.exe`；依赖见 `requirements_model.txt`（scikit-learn / pandas / numpy / scipy / matplotlib / xgboost / shap）。
 
 ## 流水线
 
@@ -25,8 +25,8 @@
 | 01 | `01_pairing_to_score.py` | Bradley-Terry 把成对比较转为 0–10 孤独分（越高越孤独） |
 | 02 | `02_build_dataset.py` | 合并特征与评分、质控、派生特征、特征选择，产出建模宽表 |
 | 03 | `03_classification_screen.py` | 上下分位二分类，KNN/RF/NB/LR/SVM 交叉验证对比 |
-| 04 | `04_regression_main.py` | SVR(RBF) 回归主模型 + 6 个基线对照，输出 OOF 预测与落盘模型 |
-| 05 | `05_mechanism_explain.py` | 相关 + 正则化系数 + 随机森林重要性，筛稳健因子 |
+| 04 | `04_regression_main.py` | SVR(RBF) 回归主模型 + Linear/Ridge/Lasso/KNN/RF/XGBoost 基线对照，输出 OOF 预测与落盘模型 |
+| 05 | `05_mechanism_explain.py` | 相关 + 正则化系数 + RF/SHAP 重要性筛稳健因子；SHAP 全局权重与分箱局部依赖拐点 |
 | 06 | `06_feature_qc.py` | 仅对客观特征 X 做质控（不需要 y） |
 
 ## 产物（`Outputs/`）
@@ -39,7 +39,7 @@
 | `model_metrics.csv` | 各回归模型 R²/RMSE/MAE |
 | `predictions_oof.csv` | 主模型 SVR 的 OOF 观测/预测对照 |
 | `mechanism_corr.csv` | 特征与孤独分 Pearson/Spearman 相关及显著性 |
-| `mechanism_coefficients.csv` | 相关、正则化系数、RF 重要性与稳健命中次数 |
+| `mechanism_coefficients.csv` | 相关、正则化系数、RF/SHAP 重要性与稳健命中次数 |
 | `robust_factors.csv` | 三法命中 ≥2 的稳健因子 |
 | `best_svr.joblib` | 全量拟合的主模型（含特征列），供新图预测 |
 
@@ -53,6 +53,8 @@
 | `regression_obs_vs_pred.png` | 04 | SVR 观测值 vs OOF 预测散点（含 y=x 参考线） |
 | `regression_metrics.png` | 04 | 各模型 R² / RMSE 对比 |
 | `mechanism_coef.png` | 05 | 特征与孤独分相关方向（红=抬高孤独，绿=缓解） |
+| `shap_global.png` | 05 | SHAP 全局特征重要性（mean\|SHAP\|，颜色按相关方向） |
+| `threshold_effect.png` | 05 | Top 特征分箱局部依赖曲线，虚线标最陡变化区间（阈值拐点演示） |
 
 图内标签均为英文，规避不同机器中文字体缺失导致的乱码；正式汇报如需中文图，可在脚本绘图段替换标签。
 
