@@ -41,6 +41,8 @@ demo:
 > $(PY) 03_classification_screen.py
 > $(PY) 04_regression_main.py
 > $(PY) 05_mechanism_explain.py
+> $(PY) 07_cluster_scenes.py
+> $(PY) 08_map_geojson.py
 > @echo [done] demo finished. OUTPUTS ARE SYNTHETIC DATA, DO NOT USE FOR REAL CONCLUSIONS.
 
 # 真实链路：02 不传 --features，自动读取分割包真实 features.csv
@@ -51,6 +53,8 @@ real: check-pairs
 > $(PY) 03_classification_screen.py
 > $(PY) 04_regression_main.py
 > $(PY) 05_mechanism_explain.py
+> $(PY) 07_cluster_scenes.py
+> $(PY) 08_map_geojson.py
 > @echo [done] real pipeline finished; see Outputs\.
 
 check-pairs:

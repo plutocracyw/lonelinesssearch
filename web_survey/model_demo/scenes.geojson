@@ -1,0 +1,1005 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.16625,
+          39.102973
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_000",
+        "score": 9.81,
+        "cluster": 1,
+        "features": {
+          "GVI": 10.6,
+          "BVI": 26.7,
+          "ROAD": 20.2,
+          "VEHICLE": 11.5,
+          "PERSON": 2.7,
+          "SEAT": 0.4,
+          "FACILITY": 7.1,
+          "WATER": 0.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.167182,
+          39.103107
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_001",
+        "score": 4.69,
+        "cluster": 0,
+        "features": {
+          "GVI": 24.5,
+          "BVI": 2.4,
+          "ROAD": 5.7,
+          "VEHICLE": 1.8,
+          "PERSON": 19.7,
+          "SEAT": 12.2,
+          "FACILITY": 17.9,
+          "WATER": 6.7
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.168384,
+          39.102746
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_002",
+        "score": 5.86,
+        "cluster": 0,
+        "features": {
+          "GVI": 25.5,
+          "BVI": 8.6,
+          "ROAD": 14.3,
+          "VEHICLE": 11.3,
+          "PERSON": 13.6,
+          "SEAT": 5.9,
+          "FACILITY": 8.4,
+          "WATER": 4.3
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.170021,
+          39.103005
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_003",
+        "score": 6.17,
+        "cluster": 0,
+        "features": {
+          "GVI": 24.6,
+          "BVI": 14.3,
+          "ROAD": 9.5,
+          "VEHICLE": 3.2,
+          "PERSON": 9.4,
+          "SEAT": 2.7,
+          "FACILITY": 12.8,
+          "WATER": 9.7
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.171135,
+          39.102926
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_004",
+        "score": 3.86,
+        "cluster": 0,
+        "features": {
+          "GVI": 29.0,
+          "BVI": 1.3,
+          "ROAD": 3.4,
+          "VEHICLE": 0.4,
+          "PERSON": 19.0,
+          "SEAT": 8.2,
+          "FACILITY": 19.4,
+          "WATER": 5.3
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.172553,
+          39.103158
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_005",
+        "score": 8.97,
+        "cluster": 1,
+        "features": {
+          "GVI": 8.0,
+          "BVI": 24.7,
+          "ROAD": 24.0,
+          "VEHICLE": 10.7,
+          "PERSON": 4.0,
+          "SEAT": 2.3,
+          "FACILITY": 4.7,
+          "WATER": 3.1
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.173838,
+          39.102774
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_006",
+        "score": 6.45,
+        "cluster": 0,
+        "features": {
+          "GVI": 25.8,
+          "BVI": 6.3,
+          "ROAD": 8.2,
+          "VEHICLE": 0.4,
+          "PERSON": 19.5,
+          "SEAT": 6.5,
+          "FACILITY": 15.6,
+          "WATER": 8.7
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.175217,
+          39.103081
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_007",
+        "score": 4.76,
+        "cluster": 0,
+        "features": {
+          "GVI": 30.8,
+          "BVI": 3.0,
+          "ROAD": 9.0,
+          "VEHICLE": 2.2,
+          "PERSON": 19.2,
+          "SEAT": 7.5,
+          "FACILITY": 14.4,
+          "WATER": 6.8
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.165843,
+          39.104331
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_008",
+        "score": 5.33,
+        "cluster": 0,
+        "features": {
+          "GVI": 22.0,
+          "BVI": 4.8,
+          "ROAD": 5.4,
+          "VEHICLE": 0.4,
+          "PERSON": 20.0,
+          "SEAT": 11.6,
+          "FACILITY": 17.3,
+          "WATER": 7.7
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.167266,
+          39.104319
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_009",
+        "score": 2.94,
+        "cluster": 0,
+        "features": {
+          "GVI": 26.9,
+          "BVI": 0.8,
+          "ROAD": 4.9,
+          "VEHICLE": 5.6,
+          "PERSON": 20.5,
+          "SEAT": 7.6,
+          "FACILITY": 18.8,
+          "WATER": 5.7
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.16849,
+          39.103938
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_010",
+        "score": 4.16,
+        "cluster": 0,
+        "features": {
+          "GVI": 22.6,
+          "BVI": 4.2,
+          "ROAD": 10.0,
+          "VEHICLE": 2.4,
+          "PERSON": 15.4,
+          "SEAT": 10.7,
+          "FACILITY": 18.8,
+          "WATER": 5.3
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.169809,
+          39.10423
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_011",
+        "score": 9.14,
+        "cluster": 1,
+        "features": {
+          "GVI": 5.0,
+          "BVI": 20.6,
+          "ROAD": 15.6,
+          "VEHICLE": 9.0,
+          "PERSON": 12.8,
+          "SEAT": 3.9,
+          "FACILITY": 4.3,
+          "WATER": 4.9
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.171277,
+          39.103831
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_012",
+        "score": 9.91,
+        "cluster": 1,
+        "features": {
+          "GVI": 8.0,
+          "BVI": 25.2,
+          "ROAD": 20.0,
+          "VEHICLE": 13.0,
+          "PERSON": 0.5,
+          "SEAT": 2.6,
+          "FACILITY": 9.7,
+          "WATER": 5.8
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.17232,
+          39.103986
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_013",
+        "score": 5.31,
+        "cluster": 0,
+        "features": {
+          "GVI": 21.8,
+          "BVI": 12.9,
+          "ROAD": 11.1,
+          "VEHICLE": 3.1,
+          "PERSON": 15.9,
+          "SEAT": 6.2,
+          "FACILITY": 10.2,
+          "WATER": 6.3
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.173947,
+          39.103926
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_014",
+        "score": 8.41,
+        "cluster": 0,
+        "features": {
+          "GVI": 20.6,
+          "BVI": 8.5,
+          "ROAD": 11.8,
+          "VEHICLE": 9.9,
+          "PERSON": 11.3,
+          "SEAT": 4.6,
+          "FACILITY": 7.7,
+          "WATER": 6.7
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.17511,
+          39.104273
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_015",
+        "score": 6.42,
+        "cluster": 0,
+        "features": {
+          "GVI": 22.9,
+          "BVI": 9.0,
+          "ROAD": 9.1,
+          "VEHICLE": 3.0,
+          "PERSON": 18.7,
+          "SEAT": 8.8,
+          "FACILITY": 13.6,
+          "WATER": 3.8
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.165841,
+          39.105131
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_016",
+        "score": 9.36,
+        "cluster": 1,
+        "features": {
+          "GVI": 12.4,
+          "BVI": 20.8,
+          "ROAD": 11.1,
+          "VEHICLE": 7.7,
+          "PERSON": 10.2,
+          "SEAT": 4.3,
+          "FACILITY": 13.6,
+          "WATER": 4.3
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.167229,
+          39.105443
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_017",
+        "score": 9.52,
+        "cluster": 1,
+        "features": {
+          "GVI": 12.4,
+          "BVI": 27.3,
+          "ROAD": 18.2,
+          "VEHICLE": 12.7,
+          "PERSON": 6.6,
+          "SEAT": 1.8,
+          "FACILITY": 8.2,
+          "WATER": 0.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.168621,
+          39.105361
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_018",
+        "score": 10.0,
+        "cluster": 1,
+        "features": {
+          "GVI": 5.7,
+          "BVI": 35.8,
+          "ROAD": 21.0,
+          "VEHICLE": 15.2,
+          "PERSON": 0.5,
+          "SEAT": 0.9,
+          "FACILITY": 2.5,
+          "WATER": 0.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.17014,
+          39.105216
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_019",
+        "score": 9.82,
+        "cluster": 1,
+        "features": {
+          "GVI": 11.2,
+          "BVI": 34.8,
+          "ROAD": 20.4,
+          "VEHICLE": 8.9,
+          "PERSON": 2.2,
+          "SEAT": 3.6,
+          "FACILITY": 2.5,
+          "WATER": 0.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.171333,
+          39.105426
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_020",
+        "score": 6.64,
+        "cluster": 0,
+        "features": {
+          "GVI": 19.9,
+          "BVI": 2.4,
+          "ROAD": 10.9,
+          "VEHICLE": 3.6,
+          "PERSON": 15.8,
+          "SEAT": 8.3,
+          "FACILITY": 20.1,
+          "WATER": 5.1
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.172491,
+          39.105452
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_021",
+        "score": 7.05,
+        "cluster": 0,
+        "features": {
+          "GVI": 24.0,
+          "BVI": 9.1,
+          "ROAD": 10.0,
+          "VEHICLE": 2.8,
+          "PERSON": 19.9,
+          "SEAT": 6.3,
+          "FACILITY": 16.4,
+          "WATER": 4.8
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.173897,
+          39.105367
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_022",
+        "score": 8.52,
+        "cluster": 1,
+        "features": {
+          "GVI": 9.9,
+          "BVI": 19.8,
+          "ROAD": 17.9,
+          "VEHICLE": 10.1,
+          "PERSON": 15.0,
+          "SEAT": 6.7,
+          "FACILITY": 8.4,
+          "WATER": 3.6
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.175074,
+          39.105495
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_023",
+        "score": 9.88,
+        "cluster": 1,
+        "features": {
+          "GVI": 7.5,
+          "BVI": 29.2,
+          "ROAD": 22.2,
+          "VEHICLE": 10.6,
+          "PERSON": 6.5,
+          "SEAT": 0.4,
+          "FACILITY": 1.4,
+          "WATER": 3.3
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.166277,
+          39.1064
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_024",
+        "score": 1.98,
+        "cluster": 0,
+        "features": {
+          "GVI": 27.9,
+          "BVI": 0.7,
+          "ROAD": 0.9,
+          "VEHICLE": 0.4,
+          "PERSON": 20.3,
+          "SEAT": 14.5,
+          "FACILITY": 20.0,
+          "WATER": 8.2
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.167147,
+          39.106006
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_025",
+        "score": 8.11,
+        "cluster": 1,
+        "features": {
+          "GVI": 14.7,
+          "BVI": 26.0,
+          "ROAD": 22.9,
+          "VEHICLE": 5.7,
+          "PERSON": 4.4,
+          "SEAT": 2.1,
+          "FACILITY": 0.5,
+          "WATER": 5.8
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.168375,
+          39.106108
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_026",
+        "score": 9.06,
+        "cluster": 1,
+        "features": {
+          "GVI": 9.1,
+          "BVI": 24.8,
+          "ROAD": 20.0,
+          "VEHICLE": 13.5,
+          "PERSON": 5.3,
+          "SEAT": 2.9,
+          "FACILITY": 7.7,
+          "WATER": 0.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.169685,
+          39.106598
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_027",
+        "score": 8.6,
+        "cluster": 1,
+        "features": {
+          "GVI": 15.3,
+          "BVI": 26.6,
+          "ROAD": 10.7,
+          "VEHICLE": 8.6,
+          "PERSON": 10.1,
+          "SEAT": 5.1,
+          "FACILITY": 7.8,
+          "WATER": 5.2
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.171217,
+          39.106434
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_028",
+        "score": 6.21,
+        "cluster": 0,
+        "features": {
+          "GVI": 20.0,
+          "BVI": 4.5,
+          "ROAD": 9.6,
+          "VEHICLE": 3.0,
+          "PERSON": 19.8,
+          "SEAT": 8.1,
+          "FACILITY": 12.0,
+          "WATER": 9.2
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.172302,
+          39.106266
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_029",
+        "score": 3.03,
+        "cluster": 0,
+        "features": {
+          "GVI": 22.9,
+          "BVI": 6.3,
+          "ROAD": 10.5,
+          "VEHICLE": 2.8,
+          "PERSON": 16.3,
+          "SEAT": 9.4,
+          "FACILITY": 14.8,
+          "WATER": 9.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.173972,
+          39.106091
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_030",
+        "score": 0.0,
+        "cluster": 0,
+        "features": {
+          "GVI": 22.0,
+          "BVI": 0.7,
+          "ROAD": 5.8,
+          "VEHICLE": 0.3,
+          "PERSON": 22.5,
+          "SEAT": 10.2,
+          "FACILITY": 18.4,
+          "WATER": 8.4
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.175396,
+          39.106203
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_031",
+        "score": 9.86,
+        "cluster": 1,
+        "features": {
+          "GVI": 2.8,
+          "BVI": 28.8,
+          "ROAD": 22.2,
+          "VEHICLE": 14.0,
+          "PERSON": 6.1,
+          "SEAT": 6.1,
+          "FACILITY": 2.0,
+          "WATER": 0.1
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.166015,
+          39.107343
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_032",
+        "score": 5.08,
+        "cluster": 0,
+        "features": {
+          "GVI": 22.6,
+          "BVI": 2.9,
+          "ROAD": 7.0,
+          "VEHICLE": 8.7,
+          "PERSON": 15.8,
+          "SEAT": 11.0,
+          "FACILITY": 12.3,
+          "WATER": 7.3
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.16749,
+          39.10738
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_033",
+        "score": 8.86,
+        "cluster": 0,
+        "features": {
+          "GVI": 15.9,
+          "BVI": 17.1,
+          "ROAD": 10.1,
+          "VEHICLE": 5.6,
+          "PERSON": 14.6,
+          "SEAT": 11.2,
+          "FACILITY": 8.3,
+          "WATER": 4.5
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.168559,
+          39.107272
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_034",
+        "score": 7.31,
+        "cluster": 0,
+        "features": {
+          "GVI": 18.4,
+          "BVI": 15.1,
+          "ROAD": 13.7,
+          "VEHICLE": 7.3,
+          "PERSON": 11.2,
+          "SEAT": 8.0,
+          "FACILITY": 10.0,
+          "WATER": 5.1
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.169617,
+          39.107565
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_035",
+        "score": 8.16,
+        "cluster": 1,
+        "features": {
+          "GVI": 18.0,
+          "BVI": 20.8,
+          "ROAD": 9.4,
+          "VEHICLE": 7.1,
+          "PERSON": 11.4,
+          "SEAT": 2.4,
+          "FACILITY": 7.3,
+          "WATER": 4.1
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.170999,
+          39.107326
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_036",
+        "score": 8.06,
+        "cluster": 0,
+        "features": {
+          "GVI": 16.5,
+          "BVI": 13.0,
+          "ROAD": 10.2,
+          "VEHICLE": 6.7,
+          "PERSON": 9.9,
+          "SEAT": 8.0,
+          "FACILITY": 14.0,
+          "WATER": 5.6
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.172414,
+          39.107614
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_037",
+        "score": 9.19,
+        "cluster": 1,
+        "features": {
+          "GVI": 6.1,
+          "BVI": 29.9,
+          "ROAD": 14.5,
+          "VEHICLE": 8.3,
+          "PERSON": 3.0,
+          "SEAT": 4.7,
+          "FACILITY": 11.2,
+          "WATER": 3.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.173615,
+          39.107292
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_038",
+        "score": 7.28,
+        "cluster": 1,
+        "features": {
+          "GVI": 13.5,
+          "BVI": 21.2,
+          "ROAD": 19.8,
+          "VEHICLE": 6.5,
+          "PERSON": 4.9,
+          "SEAT": 9.2,
+          "FACILITY": 8.5,
+          "WATER": 2.6
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.175348,
+          39.107377
+        ]
+      },
+      "properties": {
+        "photo_id": "DEMO_039",
+        "score": 6.31,
+        "cluster": 0,
+        "features": {
+          "GVI": 20.5,
+          "BVI": 4.2,
+          "ROAD": 6.6,
+          "VEHICLE": 1.3,
+          "PERSON": 21.1,
+          "SEAT": 7.0,
+          "FACILITY": 16.5,
+          "WATER": 7.4
+        }
+      }
+    }
+  ]
+}

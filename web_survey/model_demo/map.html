@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>孤独感知空间分布 · 地图演示</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+  :root{
+    --bg:#f3f4f6; --card:#fff; --ink:#111827; --sub:#4b5563;
+    --line:#d1d5db; --accent:#1d4ed8; --warn:#b45309;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei","Noto Sans SC",sans-serif;}
+  body{background:var(--bg);color:var(--ink);font-size:16px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 50px;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;}
+  h1{font-size:24px;font-weight:700;}
+  .sub{color:var(--sub);font-size:15px;margin-top:6px;}
+  .back{color:var(--accent);text-decoration:none;font-size:15px;}
+  .back:hover{text-decoration:underline;}
+  .note{background:#fffbeb;border-left:4px solid var(--warn);padding:16px 18px;border-radius:10px;
+    color:#374151;font-size:14.5px;line-height:1.8;margin:14px 0;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:18px;box-shadow:0 4px 18px rgba(0,0,0,.06);}
+  #map{height:68vh;border-radius:12px;border:1px solid var(--line);}
+  .legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--sub);}
+  .gradient{width:220px;height:14px;border-radius:999px;
+    background:linear-gradient(90deg,#27ae60,#f1c40f,#c0392b);}
+  .legend .labels{display:flex;justify-content:space-between;width:220px;font-size:12.5px;}
+  .popup-feat{width:180px;}
+  .popup-feat table{width:100%;font-size:12.5px;border-collapse:collapse;margin-top:6px;}
+  .popup-feat td{padding:2px 4px;}
+  .popup-feat td:last-child{text-align:right;}
+  .tag-cluster{display:inline-block;padding:2px 10px;border-radius:999px;background:#eff4ff;color:var(--accent);font-size:12.5px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>孤独感知空间分布 · 地图演示</h1>
+      <p class="sub">模型预测分值投射到住区示意地图：识别高孤独风险场景与疗愈社交节点</p>
+    </div>
+    <a class="back" href="index.html">← 返回模型演示</a>
+  </div>
+
+  <div class="note">
+    <b>演示口径：</b>点位坐标为<b>合成示意网格</b>，并非真实 GPS；孤独分与特征来自小样本合成数据打样。
+    颜色越偏红 = 越易引发孤独感，越偏绿 = 越具疗愈/社交友好性。真实落地时需替换为场景实测坐标，并以真实问卷与分割特征重新拟合。
+  </div>
+
+  <div class="card">
+    <div id="map"></div>
+    <div class="legend">
+      <div>
+        <div class="gradient"></div>
+        <div class="labels"><span>疗愈节点 0</span><span>5</span><span>高风险 10</span></div>
+      </div>
+      <span>● 场景点位（半径随孤独分增大）</span>
+      <span>◌ 热力层：孤独分空间聚集</span>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<script>
+function scoreColor(s){
+  const c1=[39,174,96], c2=[241,196,15], c3=[192,57,43];
+  let a,b,t;
+  if(s<=5){a=c1;b=c2;t=s/5;} else {a=c2;b=c3;t=(s-5)/5;}
+  const r=Math.round(a[0]+(b[0]-a[0])*t),
+        g=Math.round(a[1]+(b[1]-a[1])*t),
+        bl=Math.round(a[2]+(b[2]-a[2])*t);
+  return `rgb(${r},${g},${bl})`;
+}
+
+const map = L.map('map').setView([39.103, 117.166], 15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+
+const heatPoints = [];
+const FEAT_CN = {GVI:"绿化", BVI:"建筑/硬质", ROAD:"道路", VEHICLE:"车辆",
+  PERSON:"人群", SEAT:"座椅", FACILITY:"设施", WATER:"水体"};
+
+fetch('scenes.geojson')
+  .then(r => r.json())
+  .then(geojson => {
+    geojson.features.forEach(f => {
+      const [lon, lat] = f.geometry.coordinates;
+      const p = f.properties;
+      heatPoints.push([lat, lon, p.score / 10]);
+
+      const featRows = Object.entries(p.features).map(([k,v]) =>
+        `<tr><td>${FEAT_CN[k]||k}</td><td>${v}%</td></tr>`).join("");
+      const popup = `
+        <div class="popup-feat">
+          <b>${p.photo_id}</b> <span class="tag-cluster">簇 C${p.cluster}</span>
+          <div>孤独分：<b>${p.score.toFixed(1)}</b> / 10</div>
+          <table>${featRows}</table>
+        </div>`;
+
+      L.circleMarker([lat, lon], {
+        radius: 7 + p.score * 1.1,
+        fillColor: scoreColor(p.score),
+        color: "#fff", weight: 1.5,
+        fillOpacity: 0.88
+      }).bindPopup(popup).addTo(map);
+    });
+
+    if (L.heatLayer) {
+      L.heatLayer(heatPoints, {radius: 35, blur: 25, maxZoom: 17,
+        gradient: {0.2:"#27ae60", 0.5:"#f1c40f", 0.8:"#c0392b"}}).addTo(map);
+    }
+  })
+  .catch(e => {
+    L.popup().setLatLng(map.getCenter())
+      .setContent("GeoJSON 加载失败：" + e).openOn(map);
+  });
+</script>
+</body>
+</html>

@@ -28,6 +28,8 @@
 | 04 | `04_regression_main.py` | SVR(RBF) 回归主模型 + Linear/Ridge/Lasso/KNN/RF/XGBoost 基线对照，输出 OOF 预测与落盘模型 |
 | 05 | `05_mechanism_explain.py` | 相关 + 正则化系数 + RF/SHAP 重要性筛稳健因子；SHAP 全局权重与分箱局部依赖拐点 |
 | 06 | `06_feature_qc.py` | 仅对客观特征 X 做质控（不需要 y） |
+| 07 | `07_cluster_scenes.py` | 无监督聚类场景类型，输出簇标签、特征画像与 PCA 投影 |
+| 08 | `08_map_geojson.py` | 汇总分数/簇标签生成地图演示 GeoJSON（示意坐标，非真实 GPS） |
 
 ## 产物（`Outputs/`）
 
@@ -41,6 +43,8 @@
 | `mechanism_corr.csv` | 特征与孤独分 Pearson/Spearman 相关及显著性 |
 | `mechanism_coefficients.csv` | 相关、正则化系数、RF/SHAP 重要性与稳健命中次数 |
 | `robust_factors.csv` | 三法命中 ≥2 的稳健因子 |
+| `scene_clusters.csv` | 每图簇标签 + 孤独分 + 特征（07 聚类） |
+| `cluster_profiles.csv` | 各簇特征 z-score 均值与代表场景 |
 | `best_svr.joblib` | 全量拟合的主模型（含特征列），供新图预测 |
 
 ### 演示图表（`Outputs/figures/`）
@@ -55,8 +59,14 @@
 | `mechanism_coef.png` | 05 | 特征与孤独分相关方向（红=抬高孤独，绿=缓解） |
 | `shap_global.png` | 05 | SHAP 全局特征重要性（mean\|SHAP\|，颜色按相关方向） |
 | `threshold_effect.png` | 05 | Top 特征分箱局部依赖曲线，虚线标最陡变化区间（阈值拐点演示） |
+| `cluster_profiles.png` | 07 | 簇×特征画像热力图 |
+| `cluster_scatter.png` | 07 | 聚类 PCA 投影散点（点大小随孤独分） |
 
 图内标签均为英文，规避不同机器中文字体缺失导致的乱码；正式汇报如需中文图，可在脚本绘图段替换标签。
+
+## 空间分布地图（站点演示页）
+
+`08_map_geojson.py` 把分数与簇标签写成 `web_survey/model_demo/scenes.geojson`，由站点页 `web_survey/model_demo/map.html`（Leaflet）读取：点位按孤独分红—绿上色、半径随分值增大，叠加热力层，弹窗显示簇标签与主要特征占比。GeoJSON 中的坐标为**合成示意网格**，非真实 GPS；真实落地须替换为场景实测坐标。
 
 ## 口径说明
 

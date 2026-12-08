@@ -64,7 +64,10 @@
       <h1>预测模型流程演示</h1>
       <p class="sub">社区场景孤独感知研究 · 从成对比较评分到回归预测与机制解释</p>
     </div>
-    <a class="back" href="../index.html">← 返回问卷</a>
+    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+      <a class="back" href="map.html">空间分布地图 →</a>
+      <a class="back" href="../index.html">← 返回问卷</a>
+    </div>
   </div>
 
   <div class="note">
@@ -96,6 +99,14 @@
       <figure>
         <img src="figures/score_top_bottom.png" alt="最孤独与最疗愈场景榜单" loading="lazy">
         <figcaption>最孤独 / 最疗愈 Top8（01）<p>左：孤独分最高的场景；右：最能缓解孤独的场景。</p></figcaption>
+      </figure>
+      <figure>
+        <img src="figures/cluster_profiles.png" alt="场景簇特征画像" loading="lazy">
+        <figcaption>场景类型簇画像（07）<p>按视觉特征聚类，各簇的特征 z-score 均值；红=偏高，蓝=偏低。</p></figcaption>
+      </figure>
+      <figure>
+        <img src="figures/cluster_scatter.png" alt="聚类 PCA 投影" loading="lazy">
+        <figcaption>聚类 PCA 投影（07）<p>前两主成分投影，按簇着色，点大小随孤独分；小样本下簇间基本可分。</p></figcaption>
       </figure>
       <figure>
         <img src="figures/classifier_comparison.png" alt="分类算法对比" loading="lazy">
