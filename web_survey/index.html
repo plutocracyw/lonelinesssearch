@@ -69,10 +69,9 @@
 const TOTAL_TRIALS = 40;     // 每位受试者组数
 const REST_EVERY = 8;        // 每 8 组休息一次
 const IMG_DIR = "../150-photos/";
-/* 在线收集：飞书多维表格自动化 webhook 地址。留空则不自动提交，仅导出 CSV。 */
-// 在线收集未启用（飞书自动化需付费）；留空时结束页走离线导出 CSV。
-const WEBHOOK_URL = "";
-const WEBHOOK_TOKEN = "";
+/* 在线收集：答卷整份提交到本站 Netlify Function answers。
+   接口不可达时，结束页自动回退为本地导出 CSV（备用）。 */
+const ANSWERS_URL = "/.netlify/functions/answers";
 
 /* 7 个评价维度：孤独感 + 6 个积极维度。positive=true 表示只问正向词。 */
 const DIMENSIONS = {
@@ -322,24 +321,21 @@ function finishTrial(){
   }
 }
 
-/* ---------- 在线提交（飞书多维表格 webhook）；失败回退导出 CSV ---------- */
+/* ---------- 在线提交（本站 answers 函数，整份打包）；失败回退导出 CSV ---------- */
 async function submitOnline(){
-  if(!WEBHOOK_URL) return {skipped:true, fail:0};
-  let fail = 0;
-  for(const row of state.rows){
-    try{
-      // 飞书 webhook 未返回跨域放行头：用 no-cors 发出请求（响应不可读，但已送达），
-      // text/plain 作为简单请求跳过预检；只有网络层不可达才计入失败。
-      await fetch(WEBHOOK_URL, {
-        method:"POST",
-        mode:"no-cors",
-        headers:{"Content-Type":"text/plain;charset=UTF-8"},
-        body:JSON.stringify(row),
-        keepalive:true
-      });
-    }catch(e){ fail++; }
-  }
-  return {skipped:false, fail};
+  if(!ANSWERS_URL) return {skipped:true, fail:0};
+  const payload = { info: state.info, rows: state.rows };
+  try{
+    const r = await fetch(ANSWERS_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json;charset=UTF-8"},
+      body:JSON.stringify(payload),
+      keepalive:true
+    });
+    if(!r.ok) return {skipped:false, fail:1};
+    const d = await r.json().catch(()=>({}));
+    return {skipped:false, fail:(d && d.ok) ? 0 : 1};
+  }catch(e){ return {skipped:false, fail:1}; }
 }
 
 /* ---------- 结束页：预览 + 自动提交 / 导出 CSV ---------- */
@@ -361,7 +357,7 @@ function renderEnd(){
   document.getElementById("preview").innerHTML =
     "<tr>"+cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>" +
     state.rows.map(r=>"<tr>"+cols.map(c=>`<td>${esc(r[c])}</td>`).join("")+"</tr>").join("");
-  if(WEBHOOK_URL) runSubmit();
+  runSubmit();
 }
 
 async function runSubmit(){
@@ -373,7 +369,7 @@ async function runSubmit(){
     el.textContent = "结果已自动提交，感谢您的参与！";
     el.style.color = "#15803d";
   }else{
-    el.textContent = `有 ${res.fail} 条未提交成功，请点“导出结果 CSV”交给调查员。`;
+    el.textContent = "在线提交未成功，请点“导出结果 CSV”保存后交给调查员。";
     el.style.color = "#b45309";
   }
 }

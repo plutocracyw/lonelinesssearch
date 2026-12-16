@@ -48,8 +48,9 @@
 
 ## 部署到静态网站
 
-问卷页面本身是静态文件；**自动发号**依赖仓库根目录的 Netlify Function `netlify/functions/assign.mjs`（站点级 Blobs 存已用卷号）。在 Netlify 部署时函数随站点自动打包；换到不支持该函数的托管时，发号接口不可用，页面自动回退手动填卷号，不影响作答。
+问卷页面本身是静态文件；**自动发号**依赖仓库根目录的 Netlify Function `netlify/functions/assign.mjs`（站点级 Blobs 存已用卷号），**答卷在线收集**依赖 `netlify/functions/answers.mjs`（站点级 Blobs 存答卷）。在 Netlify 部署时函数随站点自动打包；换到不支持该函数的托管时，发号与在线收集接口不可用，页面自动回退手动填卷号、离线导出 CSV，不影响作答。
 
+- 后台导出前，需在 Netlify 环境变量配置 `ANSWERS_EXPORT_TOKEN`（清单 / 导出 CSV 的访问令牌）；
 - 确保 `web_survey/index.html` 与 `150-photos/` 的相对目录关系不变；
 - 网站首页"开始填写问卷"按钮已指向 `web_survey/index.html`；
 - 发号段数上限由函数读取 `schedule.csv` 自动统计（participant 去重计数），表有多少段就允许发多少份，重算排程表后无需手工同步函数。
@@ -72,15 +73,22 @@ py -3 make_pairs_balanced.py --target 27
 
 ## 数据回收与汇总
 
-支持两种模式，由 `index.html` 顶部的 `WEBHOOK_URL` 开关：
+### 模式 A：在线自动提交（当前使用）
 
-### 模式 A：在线自动提交（未启用）
+结束页把整份答卷（基本信息 + 40 行评价）一次性 POST 到本站 Netlify Function
+`netlify/functions/answers.mjs`，按受试者编号存入站点级 Netlify Blobs，跨部署持久。
 
-> 飞书多维表格的"接收到 webhook 时"自动化需付费，当前未采用。代码里保留了提交骨架：`WEBHOOK_URL` 填入 webhook 地址后，结束页会逐条 POST；留空则不触发。浏览器直连走 `no-cors`，读不到响应、也带不上自定义校验头。
+- 提交端点：`POST /.netlify/functions/answers`，body 为 `{ info, rows }`。
+- 后台端点（`GET`，需环境变量 `ANSWERS_EXPORT_TOKEN` 令牌，避免公开下载人口学信息）：
+  - `?action=status`：份数 / 总行数概览（公开，不含明细）；
+  - `?action=list`：编号、行数、提交时间清单；
+  - `?action=export`：导出合并好的 CSV（UTF-8 BOM，字段同下）。
+- 同一编号重复提交会覆盖为最新一份；清空旧答卷时把函数里 `STORE_NAME` 版本号 +1。
+- 函数不可达时，页面自动回退到模式 B。
 
-### 模式 B：离线导出 CSV（当前使用）
+### 模式 B：离线导出 CSV（兜底）
 
-答卷本身不落在线后端（发号函数只分配卷号、不存储答卷）；未填 `WEBHOOK_URL` 时沿用此模式：
+提交失败或接口不可用时沿用此模式：
 
 1. 每份问卷结束页点"导出结果 CSV"，文件名形如 `P25944_2026-12-06-15-30-00.csv`。
 2. 把所有回收的 CSV 放进 `web_survey/results/`。
@@ -103,4 +111,4 @@ py -3 make_pairs_balanced.py --target 27
 
 - 练习试次：正式评价前加不计入数据的练习组，当前版本尚未加入。
 - 覆盖复核：回收问卷后按 `participant_id` 汇总，核对每个"图-维度"组合是否达到 25–30 次，不足单元安排补测。
-- 在线提交：当前为离线导出 CSV；若要网页直接存库，需另接后端接口/数据库（飞书自动化 webhook 需付费，未采用）。
+- 在线提交：已落地为本站 `answers` 函数 + Blobs；若迁移到不支持 Netlify 函数的托管，需替换为同等后端接口，否则回退离线 CSV。
